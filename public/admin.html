@@ -14,11 +14,22 @@
     };
   </script>
   <style>
+    #walkin-form [data-walkin-fields][hidden], #walkin-form [data-walkin-search-state][hidden], #walkin-form [data-walkin-selected-state][hidden], #walkin-form [type="submit"][hidden] { display: none !important; }
+    #walkin-form [role="option"][aria-selected="true"] { border-color: #06b6d4; background: #164e63; }
     /* Message draft editor (public/admin-message-draft.js): field chips match the Insert buttons. */
     .msg-editor { position: relative; min-height: 16rem; max-height: 36rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
     .msg-editor:focus { border-color: #06b6d4; }
     .msg-editor[data-empty="true"]::before { content: attr(data-placeholder); position: absolute; inset: 0.75rem 1rem auto; color: #64748b; pointer-events: none; white-space: pre-line; }
     .msg-editor.msg-drop-target { border-color: #06b6d4; background: rgba(6, 182, 212, 0.08); }
+    @media (max-width: 639px) {
+      #admin-section-nav { top: 0.5rem; }
+      #admin-nav-items { display: none; max-height: min(65vh, 32rem); overflow-y: auto; overscroll-behavior: contain; }
+      #admin-section-nav.is-open #admin-nav-items { display: grid; }
+      #role-admin { min-width: 0; padding: 1rem; }
+      #admin-role-list, #social-manager-list { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      #admin-role-list table, #social-manager-list table { width: max-content; min-width: 100%; }
+      #admin-role-list td, #social-manager-list td { overflow-wrap: anywhere; }
+    }
     .msg-editor h2 { margin: 0.5rem 0; font-size: 1.25rem; font-weight: 800; }
     .msg-editor h3 { margin: 0.5rem 0; font-size: 1.05rem; font-weight: 800; }
     .msg-editor a { color: #22d3ee; text-decoration: underline; }
@@ -64,17 +75,20 @@
       </div>
 
       <nav id="admin-section-nav" aria-label="Admin sections" class="sticky top-3 z-20 mb-8 rounded-3xl border border-slate-700 bg-slate-950/90 p-3 shadow-2xl shadow-slate-950/30 backdrop-blur">
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-2 text-sm font-black">
+        <button id="admin-nav-toggle" type="button" aria-controls="admin-nav-items" aria-expanded="false" class="sm:hidden w-full flex items-center justify-between rounded-2xl border border-slate-700 px-4 py-3 text-left font-black text-white"><span id="admin-nav-current">Dashboard</span><span aria-hidden="true">☰</span><span class="sr-only">Toggle admin sections</span></button>
+        <div id="admin-nav-items" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-2 text-sm font-black mt-2 sm:mt-0">
           <button type="button" data-admin-nav="dashboard" title="Workflow map and links to submissions review and the project workspace." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Dashboard</button>
           <button type="button" data-admin-nav="live-ops" title="Run the room: cockpit, roster, check-in, emergency contacts, event photos, and follow-up packet." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Live ops</button>
           <button type="button" data-admin-nav="events" title="Create/update events, page copy, signup config, images, instances, and exports." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Events</button>
           <a href="/admin/planning/" title="Event planning: occurrences, templates, and plan timelines (separate page)." class="rounded-2xl border border-bc-cyan/60 px-4 py-3 text-left text-bc-cyan hover:border-bc-cyan">Planning</a>
+          <a href="/admin/budgets/" title="Event budgets: categories, line items, and totals for events in planning (separate page)." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Budgets</a>
           <button type="button" data-admin-nav="people" title="Users, registrations, event signups, helper interest, volunteers, mentors, judges, and sponsors." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">People</button>
           <button type="button" data-admin-nav="resources" title="Physical inventory: equipment, supplies, checkouts, returns, photos, and assignment history." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Resources</button>
           <button type="button" data-admin-nav="email" title="Write an email or start from a blog post, preview it, test it, and send it." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Email</button>
           <button type="button" data-admin-nav="blog" title="Write, preview, and publish posts on hackthevalley.org/blog." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Blog</button>
           <a href="/admin-sponsorships" title="Sponsorships: outreach, contacts, commitments, payments, and overdue follow-ups (separate page)." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Sponsorships</a>
-          <button id="access-admin-nav" title="Grant or revoke global admin access. Isolated from normal event operations on purpose." type="button" data-admin-nav="access" class="hidden rounded-2xl border border-violet-500/50 px-4 py-3 text-left text-violet-200 hover:border-violet-300">Access</button>
+          <a href="/shared-logins/" title="Shared social logins: separate vault grants, not general admin access." class="rounded-2xl border border-slate-700 px-4 py-3 text-left text-slate-300 hover:border-bc-cyan">Shared logins</a>
+          <button id="access-admin-nav" title="Manage organizer and social manager access; super-admins also manage admin grants." type="button" data-admin-nav="access" class="hidden rounded-2xl border border-violet-500/50 px-4 py-3 text-left text-violet-200 hover:border-violet-300">Access</button>
         </div>
       </nav>
 
@@ -95,8 +109,31 @@
           <section>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
               <h3 class="text-xl font-black">Roster + check-in</h3>
-              <label class="block sm:w-72"><span class="sr-only">Search cockpit roster</span><input id="cockpit-search" placeholder="Search name or email…" class="w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
+              <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <label class="block flex-1 sm:w-64"><span class="sr-only">Search cockpit roster</span><input id="cockpit-search" placeholder="Search name or email…" class="w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
+                <button id="walkin-toggle" type="button" aria-expanded="false" aria-controls="walkin-form" class="bg-bc-cyan text-bc-dark px-4 py-3 rounded-lg font-black text-sm">Check in a walk-in</button>
+              </div>
             </div>
+            <form id="walkin-form" hidden class="bg-bc-dark border border-slate-700 rounded-xl p-4 mb-4 space-y-3">
+              <h4 class="font-black">Walk-in · selected event date</h4>
+              <div data-walkin-search-state>
+                <label class="block">Search by name
+                  <input id="admin-walkin-search" data-walkin-search type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="admin-walkin-options" aria-expanded="false" class="block w-full bg-slate-950 border border-slate-600 rounded-lg p-3" placeholder="Type a name…">
+                </label>
+                <div id="admin-walkin-options" data-walkin-options role="listbox" aria-label="Accounts and new user" hidden class="space-y-1 max-h-64 overflow-y-auto mt-2"></div>
+                <p data-walkin-hint role="status" class="text-sm text-slate-400 mt-2">Type at least two letters.</p>
+              </div>
+              <div data-walkin-selected-state hidden class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-600 p-3">
+                <p data-walkin-selected class="font-semibold min-w-0 break-words" aria-live="polite"></p>
+                <button type="button" data-walkin-change aria-label="Change selected person" class="border border-slate-500 px-3 py-2 rounded-lg text-sm">Change</button>
+              </div>
+              <div data-walkin-fields hidden class="grid sm:grid-cols-2 gap-3">
+                <label>Name <input name="name" disabled class="block w-full bg-slate-950 border border-slate-600 rounded-lg p-2"></label>
+                <label>Email <input name="email" type="email" disabled class="block w-full bg-slate-950 border border-slate-600 rounded-lg p-2"></label>
+              </div>
+              <button type="submit" hidden class="bg-bc-cyan text-bc-dark px-4 py-2 rounded-lg font-black">Check in</button>
+              <p id="walkin-status" role="status" class="text-sm text-slate-300"></p>
+            </form>
             <div id="cockpit-roster" class="space-y-2 text-sm text-slate-300"></div>
           </section>
           <aside class="space-y-4">
@@ -181,8 +218,8 @@
         </div>
       </section>
 
-      <section id="events-workspace" data-admin-section="events" class="hidden grid lg:grid-cols-[1fr_1.2fr] gap-8">
-        <form id="event-form" class="bg-bc-navy border border-slate-700 rounded-2xl p-6 space-y-4">
+      <section id="events-workspace" data-admin-section="events" class="hidden flex flex-col gap-5">
+        <form id="event-form" hidden class="order-2 bg-bc-navy border border-slate-700 rounded-2xl p-6 space-y-4">
           <h2 class="text-2xl font-black">Create / update event</h2>
           <label class="block"><span class="text-sm font-semibold">Title *</span><input name="title" required class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
           <label class="block"><span class="text-sm font-semibold">Slug</span><input name="slug" readonly class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-slate-300" placeholder="auto-generated-from-title"><span class="text-xs text-slate-500">Auto-populates from title. Existing event slugs stay fixed when editing.</span></label>
@@ -201,7 +238,7 @@
           <label class="block"><span class="text-sm font-semibold">Venue address</span><input name="venue_address" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
           <div class="grid sm:grid-cols-2 gap-4">
             <label class="block"><span class="text-sm font-semibold">Capacity</span><input name="capacity" type="number" min="1" placeholder="Leave blank for no cap" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
-            <label class="block"><span class="text-sm font-semibold">Status</span><select name="status" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"><option>draft</option><option selected>open</option><option>closed</option><option>archived</option></select></label>
+            <label class="block"><span class="text-sm font-semibold">Status</span><select name="status" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"><option selected>draft</option><option>open</option><option>closed</option><option>archived</option></select></label>
           </div>
           <label class="block"><span class="text-sm font-semibold">Event page content</span><textarea name="page_content" rows="10" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white" placeholder="Write the body of this event page: agenda, parking, eligibility, sponsor notes, recap links, etc."></textarea><span class="text-xs text-slate-500">This content appears on /events/&lt;slug&gt;. Plain text with paragraphs is supported for now.</span></label>
           <label class="block"><span class="text-sm font-semibold">Signup fields JSON</span><textarea name="signup_fields_json" rows="7" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white" placeholder='{"role_label":"I want to","default_role":"attend","roles":[{"value":"attend","label":"Attend"},{"value":"demo","label":"Demo something"}]}'></textarea><span class="text-xs text-slate-500">Configure participant-facing signup roles like attend vs demo. Stored as JSON and rendered on the public event page.</span></label>
@@ -212,9 +249,10 @@
           </div>
         </form>
 
-        <section>
-          <h2 class="text-2xl font-black mb-4">Events</h2>
-          <div id="events" class="space-y-4"></div>
+        <section class="order-1 min-w-0">
+          <div class="flex items-center justify-between gap-3 mb-4"><h2 class="text-2xl font-black">Events</h2><button id="create-event" type="button" class="bg-bc-cyan text-bc-dark px-4 py-2 rounded-lg font-black">Create event</button></div>
+          <a class="inline-block mb-4 text-bc-cyan underline" href="/admin/planning/">Start an undated draft for an existing series</a>
+          <div id="events" class="space-y-2"></div>
         </section>
       </section>
 
@@ -327,18 +365,58 @@
       <section id="role-admin" data-admin-section="access" class="hidden bg-bc-navy border-2 border-violet-500/70 rounded-2xl p-6 mt-8">
         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5 mb-4">
           <div>
-            <p class="text-violet-300 uppercase tracking-[0.2em] text-xs font-black">Super admin</p>
-            <h2 class="text-2xl font-black mt-1">Admin role grants</h2>
-            <p id="role-admin-status" class="text-sm text-slate-400 mt-1">Sensitive access changes are isolated from normal event work. Only the global super admin can grant or revoke admin access.</p>
+            <p class="text-violet-300 uppercase tracking-[0.2em] text-xs font-black">Admin access</p>
+            <h2 class="text-2xl font-black mt-1">Organizer and admin role grants</h2>
+            <p id="role-admin-status" class="text-sm text-slate-400 mt-1">Signed-in global admins may assign an organizer to a specific event or grant global organizer access. Only global super-admins may manage global admins. Existing role grants below require a prior sign-in; the separate super-admin provisioning flow above can create a named account without one.</p>
           </div>
           <button id="load-admin-roles" class="border border-violet-400 text-violet-200 px-4 py-2 rounded-lg text-sm font-bold hover:bg-violet-400 hover:text-bc-dark">Refresh roles</button>
         </div>
+        <div id="provision-super-admin-panel" class="hidden rounded-2xl border border-violet-400/70 bg-bc-dark p-4 sm:p-5 mb-6 min-w-0">
+          <h3 class="text-xl font-black">Provision a named super-admin</h3>
+          <p class="text-sm text-slate-300 mt-2">A signed-in human global super-admin can create an HTV account without a first login, or use an existing account. This grants global super_admin: full HTV application administration, including implicit access to shared social-login vault credentials (one of 15 effective seats). It does not verify the inbox, send email, sign anyone in, or grant vault ownership.</p>
+          <form id="provision-super-admin-form" class="mt-4 grid gap-3 min-w-0">
+            <label class="block min-w-0"><span class="text-sm font-semibold">Exact HTV account email</span><input name="email" type="email" required autocomplete="off" class="mt-1 block w-full min-w-0 rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white" placeholder="person@example.com"></label>
+            <label class="block min-w-0"><span class="text-sm font-semibold">Name for a new account</span><input name="name" type="text" maxlength="150" autocomplete="off" class="mt-1 block w-full min-w-0 rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white" placeholder="Full name"><span class="block text-xs text-slate-400 mt-1">Existing account names and identity details stay unchanged.</span></label>
+            <button type="submit" class="w-full sm:w-auto justify-self-start border border-violet-400 text-violet-200 px-5 py-3 rounded-lg font-bold">Review account &amp; privilege</button>
+          </form>
+          <p id="provision-super-admin-status" role="status" class="text-sm text-slate-300 mt-3">Review the account before confirming a grant.</p>
+          <div id="provision-super-admin-preview" class="hidden mt-4 p-4 rounded-xl border border-amber-400/60 bg-amber-950/20 min-w-0">
+            <p class="font-black text-amber-200">Confirm this privileged grant</p>
+            <p id="provision-super-admin-target" class="mt-2 text-sm break-all"></p>
+            <p class="mt-2 text-sm">Global super_admin · full HTV admin and implicit shared social-login vault credential access. Uses an effective vault seat. No inbox verification, login session, or email is created.</p>
+            <label class="block mt-4 text-sm font-semibold">Type the exact email to confirm<input id="provision-super-admin-confirm" type="email" autocomplete="off" class="mt-1 block w-full min-w-0 rounded-lg bg-slate-950 border border-amber-400 px-4 py-3 text-white"></label>
+            <button id="provision-super-admin-submit" type="button" disabled class="mt-3 w-full sm:w-auto rounded-lg bg-amber-300 text-bc-dark px-5 py-3 font-black disabled:opacity-40">Confirm &amp; grant global super_admin</button>
+          </div>
+          <div id="provision-super-admin-readback" role="status" class="hidden mt-4 p-4 rounded-xl border border-emerald-400/60 bg-emerald-950/20 text-sm break-all"></div>
+        </div>
         <form id="admin-role-form" class="grid lg:grid-cols-[1fr_auto_auto] gap-3 items-end bg-bc-dark border border-slate-700 rounded-2xl p-4 mb-4">
-          <label class="block"><span class="text-sm font-semibold">Admin email</span><input name="email" type="email" required class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white" placeholder="person@example.com"></label>
-          <label class="block"><span class="text-sm font-semibold">Action</span><select name="action" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white"><option value="grant">Grant admin</option><option value="revoke">Revoke admin</option></select></label>
+          <label class="block"><span class="text-sm font-semibold">Account email</span><input name="email" type="email" required class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white" placeholder="person@example.com"></label>
+          <label class="block"><span class="text-sm font-semibold">Role</span><select name="role" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white"><option value="organizer">Organizer</option><option value="admin" id="admin-role-option" hidden>Admin</option></select></label>
+          <label class="block"><span class="text-sm font-semibold">Scope</span><select name="scope_type" id="role-scope-type" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white"><option value="event">One event</option><option value="global">All events (global)</option></select></label>
+          <label class="block"><span class="text-sm font-semibold">Event</span><select name="scope_id" id="role-scope-id" required class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white"></select></label>
+          <label class="block"><span class="text-sm font-semibold">Action</span><select name="action" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white"><option value="grant">Grant</option><option value="revoke">Revoke</option></select></label>
           <button class="bg-violet-300 text-bc-dark px-5 py-3 rounded-lg font-black hover:bg-violet-200">Apply</button>
         </form>
-        <div id="admin-role-list" class="overflow-x-auto text-sm text-slate-300"></div>
+        <p class="sm:hidden text-xs text-slate-400 mb-2">Swipe sideways to see all role columns →</p>
+        <div id="admin-role-list" role="region" aria-label="Role grants table, scroll sideways for all columns" tabindex="0" class="overflow-x-auto text-sm text-slate-300"></div>
+        <div class="mt-6 border-t border-slate-700 pt-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-black">Social managers · shared logins</h3>
+              <p class="text-sm text-slate-400 mt-1">An explicit vault member can reveal shared social logins only. This does not grant organizer, admin, vault owner, or credential-editing powers.</p>
+              <p class="text-sm text-slate-400 mt-1">Global admins have implicit vault access; there is no separate revocation here. Revoke an admin role separately to remove that implicit access.</p>
+            </div>
+            <button id="load-social-managers" type="button" class="border border-violet-400 text-violet-200 px-4 py-2 rounded-lg text-sm font-bold hover:bg-violet-400 hover:text-bc-dark">Refresh vault access</button>
+          </div>
+          <p id="social-manager-seats" class="mt-3 text-sm text-amber-200">Loading effective vault seats…</p>
+          <form id="social-manager-form" class="flex flex-wrap gap-3 items-end bg-bc-dark border border-slate-700 rounded-2xl p-4 my-4">
+            <label class="block flex-1 min-w-52"><span class="text-sm font-semibold">Social manager account email</span><input name="email" type="email" required class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white" placeholder="person@example.com"></label>
+            <button class="bg-violet-300 text-bc-dark px-5 py-3 rounded-lg font-black hover:bg-violet-200">Grant social manager · reveal only</button>
+          </form>
+          <p id="social-manager-status" role="status" class="text-sm text-slate-400">Active explicit vault grants are listed below; owner grants are read-only here. The account must sign in once before a member grant.</p>
+          <p class="sm:hidden text-xs text-slate-400 mt-3">Swipe sideways to see all vault columns →</p>
+          <div id="social-manager-list" role="region" aria-label="Vault grants table, scroll sideways for all columns" tabindex="0" class="mt-3 overflow-x-auto text-sm text-slate-300"></div>
+        </div>
       </section>
 
       <section id="message-draft" data-admin-section="email" class="hidden bg-bc-navy border border-slate-700 rounded-2xl p-6 mt-8">
@@ -461,6 +539,7 @@
     </section>
   </main>
 
+  <script src="/walkin-picker.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const loginPanel = $("login-panel");
@@ -469,12 +548,14 @@
     const titleInput = eventForm?.elements.title;
     const slugInput = eventForm?.elements.slug;
     let editingSlug = null;
+    let editingInstanceId = null;
     let currentCheckinEvent = null;
     let currentCheckinInstanceId = null;
     let currentCockpitEvent = null;
     let currentCockpitInstanceId = null;
     let currentCockpitRoster = [];
     let currentAdminUser = null;
+    let currentSocialManagers = [];
     let workflowSections = [];
     let selectedWorkflowId = null;
     let currentPhysicalResources = [];
@@ -535,7 +616,7 @@
     }
 
     function hasSuperAdminRole(roles = []) {
-      return roles.some((role) => role.role === "super_admin" && !role.revoked_at);
+      return roles.some((role) => role.role === "super_admin" && role.scope_type === "global" && role.scope_id === "*" && !role.revoked_at);
     }
 
     function isCurrentSuperAdmin() {
@@ -548,6 +629,7 @@
     }
 
     function setAdminNavState(section) {
+      $("admin-nav-current").textContent = document.querySelector(`[data-admin-nav="${section}"]`)?.textContent.trim() || section.replace(/-/g, " ");
       document.querySelectorAll("[data-admin-nav]").forEach((control) => {
         const selected = control.dataset.adminNav === section;
         control.setAttribute("aria-selected", selected ? "true" : "false");
@@ -561,17 +643,19 @@
 
     function showAdminSection(section = "dashboard", { focusTarget = null, updateHash = false } = {}) {
       let nextSection = section;
-      if (nextSection === "access" && !isCurrentSuperAdmin()) nextSection = "dashboard";
+      if (nextSection === "access" && !hasAdminRole(currentAdminUser?.roles || [])) nextSection = "dashboard";
       currentAdminSection = nextSection;
       document.querySelectorAll("[data-admin-section]").forEach((panel) => {
         const shouldShow = panel.dataset.adminSection === nextSection;
-        if (panel.id === "role-admin" && !isCurrentSuperAdmin()) {
+        if (panel.id === "role-admin" && !hasAdminRole(currentAdminUser?.roles || [])) {
           panel.classList.add("hidden");
           return;
         }
         panel.classList.toggle("hidden", !shouldShow);
       });
       setAdminNavState(nextSection);
+      $("admin-section-nav").classList.remove("is-open");
+      $("admin-nav-toggle").setAttribute("aria-expanded", "false");
       const targetId = focusTarget || nextSection;
       if (updateHash && targetId) history.replaceState(null, "", `#${targetId}`);
       const target = focusTarget ? $(focusTarget) : null;
@@ -586,9 +670,13 @@
 
     function showApp(me) {
       currentAdminUser = me;
-      const superAdmin = hasSuperAdminRole(me.roles || []);
-      $("role-admin").classList.toggle("hidden", !superAdmin);
-      $("access-admin-nav").classList.toggle("hidden", !superAdmin);
+      const admin = hasAdminRole(me.roles || []);
+      $("role-admin").classList.toggle("hidden", !admin);
+      $("admin-role-form").classList.toggle("hidden", !me.capabilities?.role_management);
+      $("provision-super-admin-panel").classList.toggle("hidden", !isCurrentSuperAdmin() || !me.user?.session_id);
+      $("admin-role-option").hidden = !isCurrentSuperAdmin();
+      if (!isCurrentSuperAdmin()) $("admin-role-form").elements.role.value = "organizer";
+      $("access-admin-nav").classList.toggle("hidden", !admin);
       loginPanel.classList.add("hidden");
       adminApp.classList.remove("hidden");
       showAdminSection(adminSectionFromHash(), { updateHash: false });
@@ -606,7 +694,9 @@
         await loadUsers();
         await loadHelperInterests();
         await loadPhysicalResources();
-        if (hasSuperAdminRole(me.roles || [])) await loadAdminRoles();
+        if (hasAdminRole(me.roles || [])) {
+          await Promise.all([loadAdminRoles(), loadSocialManagers()]);
+        }
       }
       return me;
     }
@@ -657,7 +747,8 @@
         image_url: data.image_url || null,
         page_content: data.page_content || null,
         signup_fields: parseJsonOrString(data.signup_fields_json),
-        recurrence_rule: parseJsonOrString(data.recurrence_rule)
+        recurrence_rule: parseJsonOrString(data.recurrence_rule),
+        event_instance_id: editingInstanceId
       };
     }
 
@@ -857,10 +948,25 @@
         const instances = event.instances || [];
         if (!instances.length) return [{ key: `${event.slug}:event`, event, instance: null }];
         return instances.map((instance) => ({ key: `${event.slug}:${instance.id}`, event, instance }));
+      }).sort((a, b) => {
+        const start = (row) => Date.parse((row.instance ? row.instance.starts_at : row.event.starts_at) || "");
+        const left = start(a), right = start(b);
+        if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : a.key.localeCompare(b.key);
+        if (!Number.isFinite(right)) return -1;
+        return right - left || a.key.localeCompare(b.key);
       });
     }
 
+    function readableEventDate(value) {
+      if (!value || !Number.isFinite(Date.parse(value))) return "Date TBD";
+      return new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) + " PT";
+    }
+
     function openCockpit(event, instance = null) {
+      const nextInstanceId = instance?.id || event.active_instance_id;
+      if (currentCockpitEvent?.slug !== event.slug || currentCockpitInstanceId !== nextInstanceId) {
+        walkInPicker.reset();
+      }
       currentCockpitEvent = event;
       currentCockpitInstanceId = instance?.id || event.active_instance_id || currentCockpitInstanceId;
       currentCheckinEvent = event;
@@ -881,6 +987,9 @@
           instanceId = event.active_instance_id;
         }
         context.textContent = `Loading cockpit for ${slug}…`;
+        if (currentCockpitInstanceId !== instanceId || currentCockpitEvent?.slug !== slug) {
+          walkInPicker.reset();
+        }
         const data = await api(`/api/events/${encodeURIComponent(slug)}/instances/${encodeURIComponent(instanceId)}/cockpit`);
         currentCockpitEvent = data.event;
         currentCockpitInstanceId = data.instance?.id || instanceId;
@@ -900,7 +1009,7 @@
     function renderCockpit(data) {
       const summary = data.summary || {};
       $("cockpit-summary").innerHTML = [
-        cockpitSummaryCard("Signed up", summary.signed_up_count ?? 0),
+        cockpitSummaryCard("Advance signups", summary.signed_up_count ?? 0),
         cockpitSummaryCard("Checked in", summary.checked_in_count ?? 0, "text-green-300"),
         cockpitSummaryCard("Missing contact", summary.missing_emergency_contact_count ?? 0, summary.missing_emergency_contact_count ? "text-amber-300" : "text-green-300"),
         cockpitSummaryCard("Repeat", summary.repeat_attendee_count ?? 0),
@@ -940,7 +1049,7 @@
       const rows = currentCockpitRoster.filter((row) => !query || String(row.name || "").toLowerCase().includes(query) || String(row.email || "").toLowerCase().includes(query));
       const container = $("cockpit-roster");
       if (!rows.length) {
-        container.innerHTML = `<div class="rounded-xl border border-slate-700 p-4 text-slate-400">Empty roster. New RSVPs will appear here.</div>`;
+        container.innerHTML = `<div class="rounded-xl border border-slate-700 p-4 text-slate-400">Empty roster. Use “Check in a walk-in” to add someone at the door.</div>`;
         return;
       }
       container.innerHTML = rows.map((row) => `
@@ -1092,6 +1201,24 @@
       try {
         setStatus("Loading…");
         const data = await api("/api/events?include_archived=1");
+        const ids = new URLSearchParams(window.location.search).getAll("instance_id");
+        if (ids.length) {
+          const row = ids.length === 1 && eventInstanceRows(data.events || []).find(row => row.instance?.id === ids[0]);
+          if (row) {
+            renderEvents([{ ...row.event, instances: [row.instance] }]);
+            for (const link of $("admin-section-nav").querySelectorAll("a")) {
+              if (["/admin/planning/", "/admin/budgets/", "/admin-sponsorships"].includes(link.pathname)) {
+                link.search = `?instance_id=${encodeURIComponent(row.instance.id)}`;
+              }
+            }
+            currentCockpitEvent = row.event;
+            currentCockpitInstanceId = row.instance.id;
+            loadEventCockpit(row.event.slug, row.instance.id).catch(() => {});
+          } else $("events").textContent = "Event unavailable. ";
+          $("events").insertAdjacentHTML("beforeend", '<a class="inline-block text-bc-cyan underline" href="/admin#events">All events</a>');
+          setStatus(row ? "Loaded selected event." : "Event unavailable.", !row);
+          return;
+        }
         renderEvents(data.events || []);
         const hackHours = (data.events || []).find((event) => event.slug === "hack-hours") || (data.events || []).find((event) => event.active_instance_id);
         if (hackHours?.active_instance_id && !currentCockpitInstanceId) {
@@ -1410,14 +1537,84 @@
       await loadPhysicalResources();
     }
 
+    let provisionPreview = null;
+    function resetProvisionPreview() {
+      provisionPreview = null;
+      $("provision-super-admin-preview").classList.add("hidden");
+      $("provision-super-admin-confirm").value = "";
+      $("provision-super-admin-submit").disabled = true;
+      $("provision-super-admin-readback").classList.add("hidden");
+    }
+    async function previewSuperAdmin(event) {
+      event.preventDefault();
+      resetProvisionPreview();
+      const form = event.currentTarget;
+      const email = form.elements.email.value.trim().toLowerCase();
+      const name = form.elements.name.value.trim();
+      const status = $("provision-super-admin-status");
+      status.textContent = `Looking up ${email}…`;
+      try {
+        const data = await api(`/api/admin/provision-super-admin?email=${encodeURIComponent(email)}`);
+        if (form.elements.email.value.trim().toLowerCase() !== email || form.elements.name.value.trim() !== name) return;
+        if (data.role) {
+          status.textContent = `${data.account.email} already has global super_admin. No new grant made.`;
+          return;
+        }
+        if (!data.account && !name) throw new Error("Enter a name for this new HTV account.");
+        provisionPreview = { email: data.email, name, expected_user_id: data.account?.id || null };
+        $("provision-super-admin-target").textContent = data.account
+          ? `Existing account: ${data.account.email} · ${data.account.name || "Name not set"} · ID ${data.account.id}. Identity and verification stay unchanged.`
+          : `New account: ${data.email} · ${name}. No prior sign-in required.`;
+        $("provision-super-admin-preview").classList.remove("hidden");
+        status.textContent = `Review ${data.email} and type the exact email below to grant global super_admin.`;
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+    async function confirmSuperAdmin() {
+      const preview = provisionPreview;
+      if (!preview || $("provision-super-admin-confirm").value !== preview.email) return;
+      const button = $("provision-super-admin-submit");
+      const status = $("provision-super-admin-status");
+      button.disabled = true;
+      status.textContent = `Provisioning ${preview.email}…`;
+      try {
+        await api("/api/admin/provision-super-admin", { method: "POST", body: JSON.stringify({ ...preview, confirm_email: preview.email }) });
+        const readback = await api(`/api/admin/provision-super-admin?email=${encodeURIComponent(preview.email)}`);
+        if (readback.account?.email !== preview.email || readback.role?.role !== "super_admin" || readback.role?.user_id !== readback.account.id) {
+          throw new Error("Grant response received, but authoritative readback failed. Refresh Access before retrying.");
+        }
+        resetProvisionPreview();
+        const result = $("provision-super-admin-readback");
+        result.textContent = `Verified active grant: ${readback.account.email} · ${readback.account.name || "Name not set"} · ID ${readback.account.id} · global super_admin · implicit shared social-login vault credential access. Actor ${readback.role.granted_by_user_id}; granted ${readback.role.created_at}. No inbox verification, session, or email issued.`;
+        result.classList.remove("hidden");
+        status.textContent = `Authoritative account and role readback confirmed for ${preview.email}.`;
+        await Promise.allSettled([loadAdminRoles(), loadSocialManagers()]);
+      } catch (error) {
+        status.textContent = error.message;
+        button.disabled = false;
+      }
+    }
+
     async function loadAdminRoles() {
       const status = $("role-admin-status");
       try {
         status.className = "text-sm text-slate-400 mt-1";
         status.textContent = "Loading role grants…";
         const data = await api("/api/admin/roles");
+        const eventData = await api('/api/events?include_archived=1');
+        const selector = $('role-scope-id');
+        const previous = selector.value;
+        selector.replaceChildren();
+        const globalOption = new Option('All events', '*');
+        selector.add(globalOption);
+        for (const item of eventData.events || []) {
+          if (item.status !== 'archived') selector.add(new Option(item.title, item.slug));
+        }
+        selector.value = [...selector.options].some(option => option.value === previous) ? previous : (eventData.events || []).find(item => item.status !== 'archived')?.slug || '*';
+        syncRoleScope();
         renderAdminRoles(data.roles || []);
-        status.textContent = `Loaded ${data.count ?? (data.roles || []).length} active admin role grant(s).`;
+        status.textContent = `Loaded ${data.count ?? (data.roles || []).length} active role grant(s).${currentAdminUser?.capabilities?.role_management ? '' : ' Read-only role list.'}`;
         return data.roles || [];
       } catch (error) {
         status.textContent = error.message;
@@ -1429,7 +1626,7 @@
     function renderAdminRoles(roles) {
       const container = $("admin-role-list");
       if (!roles.length) {
-        container.innerHTML = `<div class="rounded-xl border border-slate-700 p-4 text-slate-400">No active admin role grants yet.</div>`;
+        container.innerHTML = `<div class="rounded-xl border border-slate-700 p-4 text-slate-400">No active role grants yet.</div>`;
         return;
       }
       container.innerHTML = `
@@ -1449,21 +1646,112 @@
         </table>`;
     }
 
+    function syncRoleScope() {
+      const form = $('admin-role-form');
+      if (form.elements.role.value === 'admin') form.elements.scope_type.value = 'global';
+      if (form.elements.scope_type.value === 'global') form.elements.scope_id.value = '*';
+      else if (form.elements.scope_id.value === '*') form.elements.scope_id.value = [...form.elements.scope_id.options].find(option => option.value !== '*')?.value || '';
+      form.elements.scope_id.disabled = form.elements.scope_type.value === 'global';
+    }
+
     async function applyAdminRoleChange(event) {
       event.preventDefault();
       const form = event.currentTarget;
       const status = $("role-admin-status");
       const payload = Object.fromEntries(new FormData(form).entries());
+      if (payload.scope_type === 'global') payload.scope_id = '*';
+      if (payload.scope_type === 'event' && (!payload.scope_id || payload.scope_id === '*')) {
+        status.textContent = 'Choose an event for this organizer grant.';
+        return;
+      }
+      if (payload.role === "admin" && !isCurrentSuperAdmin()) {
+        status.textContent = "Only a global super-admin can change admin grants.";
+        status.className = "text-sm text-red-300 mt-1";
+        return;
+      }
       status.className = "text-sm text-slate-400 mt-1";
-      status.textContent = `${payload.action === "revoke" ? "Revoking" : "Granting"} admin for ${payload.email}…`;
+      status.textContent = `${payload.action === "revoke" ? "Revoking" : "Granting"} ${payload.role} for ${payload.email}…`;
       try {
         const data = await api("/api/admin/roles", { method: "POST", body: JSON.stringify(payload) });
         renderAdminRoles(data.roles || []);
-        status.textContent = `${payload.action === "revoke" ? "Revoked" : "Granted"} admin for ${payload.email}.`;
-        form.reset();
+        status.textContent = `${payload.action === "revoke" ? "Revoked" : "Granted"} ${payload.role} for ${payload.email} (${payload.scope_type}:${payload.scope_id}).`;
+        form.reset(); syncRoleScope();
       } catch (error) {
         status.textContent = error.message;
         status.className = "text-sm text-red-300 mt-1";
+      }
+    }
+
+    async function loadSocialManagers() {
+      const status = $("social-manager-status");
+      try {
+        const data = await api("/api/social-vault");
+        currentSocialManagers = data.members || [];
+        $("social-manager-seats").textContent = `${data.effectiveCount} / ${data.capacity} effective vault seats in use (unique people, including implicit global admins and explicit members/owners).`;
+        renderSocialManagers();
+        return data;
+      } catch (error) {
+        currentSocialManagers = [];
+        $("social-manager-list").textContent = "Vault grants unavailable.";
+        $("social-manager-seats").textContent = "Seat count unavailable.";
+        status.textContent = error.message;
+        status.className = "text-sm text-red-300";
+        throw error;
+      }
+    }
+
+    function renderSocialManagers() {
+      const members = currentSocialManagers;
+      const container = $("social-manager-list");
+      if (!members.length) {
+        container.textContent = "No active explicit vault grants.";
+        return;
+      }
+      container.innerHTML = `<table class="min-w-full border-separate border-spacing-y-2"><thead class="text-left text-xs uppercase tracking-widest text-slate-400"><tr><th>Email</th><th>Access</th><th>Granted</th><th>Action</th></tr></thead><tbody>${members.map((member) => `
+        <tr class="bg-bc-dark"><td class="p-3 font-mono text-xs">${escapeHtml(member.email)}</td><td class="p-3">${member.role === "member" ? "Social manager · reveal only" : "Vault owner · manage credentials"}</td><td class="p-3 text-xs">${escapeHtml(member.granted_at || "")}</td><td class="p-3">${member.role === "member" ? `<button type="button" data-social-revoke="${escapeHtml(member.user_id)}" class="border border-red-400/60 text-red-200 px-3 py-2 rounded-lg text-xs font-bold">Revoke explicit grant</button>` : "Manage owner in Shared logins"}</td></tr>
+      `).join("")}</tbody></table>`;
+      container.querySelectorAll("[data-social-revoke]").forEach((button) => button.addEventListener("click", () => revokeSocialManager(button.dataset.socialRevoke)));
+    }
+
+    async function grantSocialManager(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const status = $("social-manager-status");
+      const email = form.elements.email.value.trim().toLowerCase();
+      try {
+        if (!currentAdminUser?.capabilities?.role_management || !hasAdminRole(currentAdminUser.roles || [])) throw new Error("A signed-in global admin is required.");
+        const data = await loadSocialManagers();
+        const existing = (data.members || []).find((member) => member.email.toLowerCase() === email);
+        if (existing) throw new Error(existing.role === "owner" ? "This person is a vault owner. Use Shared logins to manage owner access." : "This person already has an explicit vault grant.");
+        const roles = await api("/api/admin/roles");
+        if ((roles.roles || []).some((grant) => grant.email.toLowerCase() === email && ["admin", "super_admin"].includes(grant.role) && grant.scope_type === "global" && grant.scope_id === "*"))
+          throw new Error("This global admin already has implicit vault access. Manage their admin role separately.");
+        await api("/api/social-vault/members", { method: "POST", body: JSON.stringify({ email, role: "member" }) });
+        await loadSocialManagers();
+        status.textContent = `Granted social manager (reveal only) to ${email}.`;
+        status.className = "text-sm text-green-300";
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "text-sm text-red-300";
+      }
+    }
+
+    async function revokeSocialManager(userId) {
+      const status = $("social-manager-status");
+      try {
+        if (!currentAdminUser?.capabilities?.role_management || !hasAdminRole(currentAdminUser.roles || [])) throw new Error("A signed-in global admin is required.");
+        await loadSocialManagers();
+        const member = currentSocialManagers.find((row) => row.user_id === userId && row.role === "member");
+        if (!member) throw new Error("This explicit member grant is no longer active. Refresh and retry.");
+        if (!window.confirm(`Revoke social manager access for ${member.email}? Rotate every shared password this person could have seen; revocation cannot erase copied credentials. Global admins retain implicit access.`)) return;
+        const result = await api(`/api/social-vault/members/${encodeURIComponent(member.user_id)}`, { method: "DELETE", body: "{}" });
+        await loadSocialManagers();
+        status.textContent = result.rotationWarning || "Explicit member grant revoked. Rotate shared passwords.";
+        status.className = "text-sm text-amber-200";
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = "text-sm text-red-300";
       }
     }
 
@@ -1605,28 +1893,33 @@
         return;
       }
       container.innerHTML = rows.map(({ key, event, instance }) => {
-        const label = instanceLabel(instance);
+        const details = instance || event;
+        const query = instance?.id ? `?instance_id=${encodeURIComponent(instance.id)}` : "";
         const isActive = instance?.id && instance.id === event.active_instance_id;
         return `
-        <article class="bg-bc-navy border border-slate-700 rounded-xl p-5">
-          <div class="flex gap-4">
-            ${event.image_url ? `<img src="${escapeHtml(event.image_url)}" alt="${escapeHtml(event.title)}" class="hidden sm:block w-24 h-24 object-cover rounded-xl border border-slate-700">` : ""}
-            <div class="flex-1 flex flex-col sm:flex-row sm:justify-between gap-3">
-              <div>
-                <div class="text-xs uppercase tracking-[0.2em] text-bc-cyan font-semibold">${escapeHtml(event.slug)} • ${escapeHtml(instance?.status || event.status || "event")}${isActive ? " • active" : ""}</div>
-                <h3 class="text-xl font-black mt-1">${escapeHtml(event.title)}${instance ? ` — ${escapeHtml(label)}` : ""}</h3>
-                <p class="text-slate-400 text-sm mt-2">${escapeHtml(event.description || "")}</p>
-                <p class="text-slate-500 text-sm mt-2">${escapeHtml(instance?.starts_at || event.starts_at || "Time TBA")} ${event.venue_name ? `• ${escapeHtml(event.venue_name)}` : ""}${event.capacity ? ` • cap ${escapeHtml(event.capacity)}` : " • no cap"}</p>
-                <p class="text-slate-500 text-xs mt-2">${instance ? `Instance ${escapeHtml(instance.id)}` : "No concrete instance yet"}</p>
-              </div>
-              <div class="flex flex-wrap gap-2 sm:justify-end sm:content-start">
-                <button data-cockpit-row="${escapeHtml(key)}" class="bg-bc-cyan text-bc-dark px-3 py-2 rounded-lg text-sm font-black hover:bg-cyan-400">Open cockpit</button>
-                <button data-edit-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg text-sm hover:border-bc-cyan">Edit</button>
-                <a href="/events/${encodeURIComponent(event.slug)}" target="_blank" class="border border-slate-600 px-3 py-2 rounded-lg text-sm hover:border-bc-cyan">Event page</a>
-                <button data-signups-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg text-sm hover:border-bc-cyan">View signups</button>
-                <button data-checkins-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg text-sm hover:border-bc-cyan">Check in</button>
-                <button data-export-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg text-sm hover:border-bc-cyan">Export CSV</button>
-              </div>
+        <article class="bg-bc-navy border border-slate-700 rounded-xl px-4 py-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0">
+            <div class="min-w-0 w-full sm:w-auto sm:flex-1">
+              <div class="text-xs uppercase tracking-wider text-bc-cyan font-semibold">${escapeHtml(instance?.status || event.status || "event")}${isActive ? " · active" : ""} · ${escapeHtml(event.slug)}</div>
+              <h3 class="text-lg font-black mt-1">${escapeHtml(instance?.title || event.title)}</h3>
+              <p class="text-sm text-slate-300">${escapeHtml(readableEventDate(details.starts_at))} · ${escapeHtml(details.venue_name || "Venue TBD")}${details.capacity ? ` · cap ${escapeHtml(details.capacity)}` : ""} · ${escapeHtml(instance?.id?.slice(-8))}</p>
+              ${query ? `<nav class="flex flex-wrap gap-3 mt-2 text-sm font-bold text-bc-cyan underline">
+                <a href="/admin/planning/${query}">Planning</a>
+                <a href="/admin-sponsorships${query}">Sponsorships</a>
+                <a href="/admin/budgets/${query}">Budget</a>
+              </nav>` : ""}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-cockpit-row="${escapeHtml(key)}" class="bg-bc-cyan text-bc-dark px-3 py-2 rounded-lg text-sm font-black hover:bg-cyan-400">Open cockpit</button>
+              <button data-edit-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg text-sm hover:border-bc-cyan">Edit</button>
+              <details class="relative text-sm"><summary class="cursor-pointer border border-slate-600 px-3 py-2 rounded-lg list-none">More actions ▾</summary>
+                <div class="flex flex-wrap gap-2 mt-2 sm:absolute sm:right-0 sm:top-full sm:z-10 sm:w-56 sm:bg-slate-950 sm:border sm:border-slate-600 sm:rounded-lg sm:p-2 sm:shadow-xl">
+                  <a href="/events/${encodeURIComponent(event.slug)}" target="_blank" rel="noopener" class="border border-slate-600 px-3 py-2 rounded-lg">Event page</a>
+                  <button data-signups-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg">View signups</button>
+                  <button data-checkins-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg">Check in</button>
+                  <button data-export-row="${escapeHtml(key)}" class="border border-slate-600 px-3 py-2 rounded-lg">Export CSV</button>
+                </div>
+              </details>
             </div>
           </div>
         </article>
@@ -1643,7 +1936,7 @@
       container.querySelectorAll("[data-edit-row]").forEach((button) => {
         button.addEventListener("click", () => {
           const row = rowFor(button.dataset.editRow);
-          if (row) fillForm(row.event);
+          if (row) fillForm(row.event, row.instance);
         });
       });
       container.querySelectorAll("[data-signups-row]").forEach((button) => {
@@ -1669,24 +1962,28 @@
     function resetForm() {
       eventForm.reset();
       editingSlug = null;
+      editingInstanceId = null;
       slugInput.value = "";
       updateImagePreview("");
+      eventForm.hidden = true;
     }
 
-    function fillForm(event) {
+    function fillForm(event, instance = null) {
       editingSlug = event.slug;
+      editingInstanceId = instance?.id || null;
       showAdminSection("events", { focusTarget: "event-form", updateHash: true });
+      eventForm.hidden = false;
       eventForm.title.value = event.title || "";
       eventForm.slug.value = event.slug || "";
       eventForm.description.value = event.description || "";
       eventForm.image_url.value = event.image_url || "";
       updateImagePreview(event.image_url || "");
-      eventForm.starts_at.value = toIsoLocalValue(event.starts_at);
-      eventForm.ends_at.value = toIsoLocalValue(event.ends_at);
-      eventForm.venue_name.value = event.venue_name || "";
-      eventForm.venue_address.value = event.venue_address || "";
-      eventForm.capacity.value = event.capacity || "";
-      eventForm.status.value = event.status || "draft";
+      eventForm.starts_at.value = toIsoLocalValue((instance ? instance.starts_at : event.starts_at));
+      eventForm.ends_at.value = toIsoLocalValue((instance ? instance.ends_at : event.ends_at));
+      eventForm.venue_name.value = (instance ? instance.venue_name : event.venue_name) || "";
+      eventForm.venue_address.value = (instance ? instance.venue_address : event.venue_address) || "";
+      eventForm.capacity.value = (instance ? instance.capacity : event.capacity) || "";
+      eventForm.status.value = instance?.status || event.status || "draft";
       eventForm.page_content.value = event.page_content || "";
       eventForm.signup_fields_json.value = event.signup_fields_json || "";
       eventForm.recurrence_rule.value = event.recurrence_rule_json || "";
@@ -1718,6 +2015,19 @@
     titleInput.addEventListener("input", () => {
       if (!editingSlug) slugInput.value = slugify(titleInput.value);
     });
+    $("create-event").addEventListener("click", () => {
+      resetForm();
+      eventForm.hidden = false;
+      eventForm.scrollIntoView({ behavior: "smooth" });
+      titleInput.focus();
+    });
+    const walkInPicker = window.createWalkInPicker({
+      form: $("walkin-form"), toggle: $("walkin-toggle"), status: $("walkin-status"), api,
+      scope: () => ({ slug: currentCockpitEvent?.slug, id: currentCockpitInstanceId }),
+      onSaved: async ({ slug, id }) => {
+        if (currentCockpitEvent?.slug === slug && currentCockpitInstanceId === id) await loadEventCockpit(slug, id);
+      }
+    });
 
     document.querySelectorAll("[data-admin-nav]").forEach((control) => {
       control.addEventListener("click", (event) => {
@@ -1728,6 +2038,11 @@
         event.preventDefault();
         showAdminSection(section, { focusTarget, updateHash: true });
       });
+    });
+
+    $("admin-nav-toggle").addEventListener("click", () => {
+      const open = $("admin-section-nav").classList.toggle("is-open");
+      $("admin-nav-toggle").setAttribute("aria-expanded", String(open));
     });
 
     window.addEventListener("hashchange", () => showAdminSection(adminSectionFromHash(), { updateHash: false }));
@@ -1743,11 +2058,14 @@
       try {
         setStatus("Saving…");
         await ensureEventImageUploaded(form);
-        await api("/api/events", { method: "POST", body: JSON.stringify(formPayload(form)) });
-        form.reset();
-        editingSlug = null;
-        slugInput.value = "";
-        updateImagePreview("");
+        await api(editingSlug ? `/api/events/${encodeURIComponent(editingSlug)}` : "/api/events", {
+          method: editingSlug ? "PATCH" : "POST", body: JSON.stringify(formPayload(form))
+        });
+        if (!editingSlug && new URLSearchParams(location.search).has("instance_id")) {
+          location.assign("/admin#events");
+          return;
+        }
+        resetForm();
         setStatus("Saved event.");
         await loadEvents();
       } catch (error) {
@@ -1832,9 +2150,19 @@
     $("new-physical-resource").addEventListener("click", () => resetPhysicalResourceForm());
     $("generate-physical-resource-id").addEventListener("click", () => resetPhysicalResourceForm({ resourceId: generatePhysicalResourceId(), createWithId: true, focus: true }));
     $("load-admin-roles").addEventListener("click", () => loadAdminRoles().catch(() => {}));
+    $("provision-super-admin-form").addEventListener("submit", previewSuperAdmin);
+    for (const input of $("provision-super-admin-form").querySelectorAll("input")) input.addEventListener("input", resetProvisionPreview);
+    $("provision-super-admin-confirm").addEventListener("input", (event) => {
+      $("provision-super-admin-submit").disabled = !provisionPreview || event.currentTarget.value !== provisionPreview.email;
+    });
+    $("provision-super-admin-submit").addEventListener("click", confirmSuperAdmin);
+    $("load-social-managers").addEventListener("click", () => loadSocialManagers().catch(() => {}));
+    $("social-manager-form").addEventListener("submit", grantSocialManager);
+    $("admin-role-form").elements.scope_type.addEventListener('change', syncRoleScope);
+    $("admin-role-form").elements.role.addEventListener('change', syncRoleScope);
     $("admin-role-form").addEventListener("submit", applyAdminRoleChange);
     $("load-events").addEventListener("click", () => loadEvents().catch(() => {}));
-    $("new-event").addEventListener("click", resetForm);
+    $("new-event").addEventListener("click", () => { resetForm(); eventForm.hidden = false; titleInput.focus(); });
     $("logout").addEventListener("click", switchAccount);
 
     function escapeHtml(value) {

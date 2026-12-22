@@ -1,5 +1,7 @@
 import {
   getUserCommunityState,
+  getCurrentUserFromRequest,
+  getDb,
   handleErrors,
   jsonResponse,
   methodNotAllowed,
@@ -7,16 +9,18 @@ import {
 } from "../../_lib/event-platform.js";
 
 function isSuperAdmin(roles = []) {
-  return roles.some((role) => role.role === "super_admin" && !role.revoked_at);
+  return roles.some((role) => role.role === "super_admin" && role.scope_type === 'global' && role.scope_id === '*' && !role.revoked_at);
 }
 
 function isAdmin(roles = []) {
-  return roles.some((role) => ["admin", "super_admin"].includes(role.role) && !role.revoked_at);
+  return roles.some((role) => ["admin", "super_admin"].includes(role.role) && role.scope_type === 'global' && role.scope_id === '*' && !role.revoked_at);
 }
 
 export async function onRequestGet(context) {
   return handleErrors(async () => {
-    const access = await requireAdmin(context.request, context.env);
+    const db = getDb(context.env);
+    const signedIn = await getCurrentUserFromRequest(db, context.request, context.env);
+    const access = signedIn ? { user: signedIn, bootstrap: false } : await requireAdmin(context.request, context.env);
     if (access.bootstrap) {
       return jsonResponse({
         ok: true,
@@ -26,14 +30,17 @@ export async function onRequestGet(context) {
         capabilities: {
           admin: true,
           super_admin: true,
-          role_management: true,
+          role_management: false,
           bootstrap: true
         }
       });
     }
 
-    const state = await getUserCommunityState(context.env.HTV_DB || context.env.SUBMISSIONS_DB || context.env.DB, access.user.id);
+    const state = await getUserCommunityState(db, access.user.id);
     const roles = state.roles || [];
+    if (!roles.some(role => ['admin', 'super_admin', 'organizer'].includes(role.role) && !role.revoked_at)) {
+      return jsonResponse({ error: 'Forbidden' }, { status: 403 });
+    }
     return jsonResponse({
       ok: true,
       bootstrap: false,
@@ -45,8 +52,9 @@ export async function onRequestGet(context) {
       roles,
       capabilities: {
         admin: isAdmin(roles),
+        organizer: roles.some((role) => role.role === "organizer" && !role.revoked_at),
         super_admin: isSuperAdmin(roles),
-        role_management: isSuperAdmin(roles),
+        role_management: roles.some(role => ['admin', 'super_admin'].includes(role.role) && role.scope_type === "global" && role.scope_id === "*" && !role.revoked_at),
         bootstrap: false
       }
     });

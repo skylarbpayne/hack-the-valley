@@ -8,13 +8,13 @@ import {
   methodNotAllowed,
   readJson,
   registerEventSignup,
-  requireAdmin,
+  requireOrganizerAccess,
   signupsToCsv
 } from "../../../../_lib/event-platform.js";
 
 export async function onRequestGet(context) {
   return handleErrors(async () => {
-    await requireAdmin(context.request, context.env);
+    await requireOrganizerAccess(context.request, context.env, { scopeType: "event", scopeId: context.params.slug });
     const db = getDb(context.env);
     const event = await getEvent(db, context.params.slug);
     if (!event) return jsonResponse({ error: "Event not found" }, { status: 404 });
@@ -38,7 +38,7 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   return handleErrors(async () => {
     const db = getDb(context.env);
-    const currentUser = await getCurrentUserFromRequest(db, context.request);
+    const currentUser = await getCurrentUserFromRequest(db, context.request, context.env);
     const rawInput = await readJson(context.request);
     const registration = await registerEventSignup(db, context.env, context.params.slug, rawInput, { currentUser });
     const event = registration.event;

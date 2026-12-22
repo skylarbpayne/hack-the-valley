@@ -1,3 +1,4 @@
+import { getAccessServiceUser } from './access-service-user.js';
 import {
   getEventSeries as domainGetEventSeries,
   listEventInstances as domainListEventInstances,
@@ -205,12 +206,13 @@ async function findActiveRole(db, userId, allowedRoles, { scopeType = "global", 
 
 async function requireRoleAccess(request, env, allowedRoles, scope = {}) {
   const db = getDb(env);
+  const serviceUser = await getAccessServiceUser(db, request, env);
   const sessionToken = cookieValue(request, "htv_session") || request.headers.get("x-htv-session") || "";
-  const user = await getCurrentUserFromSession(db, sessionToken);
+  const user = serviceUser || await getCurrentUserFromSession(db, sessionToken);
   const role = user ? await findActiveRole(db, user.id, allowedRoles, scope) : null;
   if (role) return { user, role, bootstrap: false };
 
-  if (adminBootstrapTokenEnabled(env) && bootstrapTokenMatches(request, env)) {
+  if (!serviceUser && adminBootstrapTokenEnabled(env) && bootstrapTokenMatches(request, env)) {
     return { user: null, role: { role: "bootstrap", scope_type: "global", scope_id: "*" }, bootstrap: true };
   }
 
@@ -223,6 +225,14 @@ export async function requireAdmin(request, env, scope = {}) {
   return await requireRoleAccess(request, env, ["super_admin", "admin"], scope);
 }
 
+// For admin surfaces that record who made each change. The recovery bootstrap
+// token is not a person, so only a signed-in admin session is accepted.
+export async function requireAdminSession(request, env, scope = {}) {
+  const access = await requireAdmin(request, env, scope);
+  if (access.bootstrap || !access.user?.id) throw Object.assign(new Error("A signed-in admin session is required."), { status: 403 });
+  return access;
+}
+
 export async function requireOrganizerAccess(request, env, scope = {}) {
   return await requireRoleAccess(request, env, ["super_admin", "admin", "organizer"], scope);
 }
@@ -231,7 +241,9 @@ export async function requireSuperAdminAccess(request, env, scope = {}) {
   return await requireRoleAccess(request, env, ["super_admin"], scope);
 }
 
-export async function getCurrentUserFromRequest(db, request) {
+export async function getCurrentUserFromRequest(db, request, env = {}) {
+  const serviceUser = await getAccessServiceUser(db, request, env);
+  if (serviceUser) return serviceUser;
   const token = cookieValue(request, "htv_session") || request.headers.get("x-htv-session") || "";
   return await getCurrentUserFromSession(db, token);
 }
@@ -958,7 +970,7 @@ function addDays(date, days) {
   return new Date(date.getTime() + days * 24 * 60 * 60 * 1000).toISOString();
 }
 
-function safeReturnPath(value, fallback = "/me/") {
+function safeReturnPath(value, fallback = "/dashboard/") {
   let path = String(value || "").trim();
   if (!path || !path.startsWith("/") || path.startsWith("//")) return fallback;
   for (let i = 0; i < 2; i += 1) {
@@ -989,7 +1001,7 @@ function publicBaseUrl(env = {}) {
 function buildMagicLoginUrl({ token, next, env = {} }) {
   const url = new URL("/api/auth/magic-login", publicBaseUrl(env));
   url.searchParams.set("token", token);
-  const returnPath = safeReturnPath(next, "/me/");
+  const returnPath = safeReturnPath(next, "/dashboard/");
   if (returnPath) url.searchParams.set("next", returnPath);
   return url.toString();
 }
@@ -1974,7 +1986,7 @@ async function getSignupByInstanceAndUser(db, eventSlug, eventInstanceId, userId
   `).bind(eventSlug, eventInstanceId, userId).first();
 }
 
-export async function searchCheckinCandidates(db, eventSlug, { eventInstanceId, query = "", limit = 25 } = {}) {
+export async function searchCheckinCandidates(db, eventSlug, { eventInstanceId, query = "", limit = 25, signedUpOnly = false } = {}) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 25, 100));
   const trimmed = String(query || "").trim().toLowerCase();
   if (!eventInstanceId) {
@@ -2031,23 +2043,25 @@ export async function searchCheckinCandidates(db, eventSlug, { eventInstanceId, 
       ON pcs.event_instance_id = s.event_instance_id AND pcs.user_id = u.id
     LEFT JOIN emergency_contacts ec
       ON ec.event_instance_id = s.event_instance_id AND ec.user_id = u.id
-    WHERE lower(u.email) LIKE ?
+    WHERE ${signedUpOnly ? 's.id IS NOT NULL AND' : ''} (
+      lower(u.email) LIKE ?
        OR lower(COALESCE(u.name, '')) LIKE ?
-       OR lower(trim(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, ''))) LIKE ?
+       OR lower(trim(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, ''))) LIKE ?)
     ORDER BY is_signed_up DESC, pcs.checked_in_at IS NULL DESC, lower(COALESCE(u.name, u.email)) ASC
     LIMIT ${safeLimit}
   `).bind(eventInstanceId, like, like, like).all();
   return result.results || [];
 }
 
-export async function listEventCheckinCandidates(db, eventSlug, { requestedInstanceId = null, query = "", limit = 25 } = {}) {
+export async function listEventCheckinCandidates(db, eventSlug, { requestedInstanceId = null, query = "", limit = 25, signedUpOnly = false } = {}) {
   const event = await getEvent(db, eventSlug);
   if (!event || event.status === "archived") throw Object.assign(new Error("Event not found"), { status: 404 });
   const instance = await resolveCheckinEventInstance(db, eventSlug, requestedInstanceId);
   const candidates = await searchCheckinCandidates(db, eventSlug, {
     eventInstanceId: instance.id,
     query,
-    limit
+    limit,
+    signedUpOnly
   });
   return { event, instance, candidates };
 }
@@ -2140,6 +2154,83 @@ export async function checkInEventAttendee(db, env, eventSlug, input = {}, { req
     source: "admin-checkin",
     syncEmailList: (signup) => addSignupToEmailList(env, signup, event)
   });
+}
+
+// Name-only lookup, bounded and scoped to an authorized event instance by the route.
+// Do not expose the all-user administration API or contact/role metadata to organizers.
+export async function lookupWalkInPeople(db, eventSlug, instanceId, query) {
+  const event = await getEvent(db, eventSlug);
+  if (!event || event.status === "archived") throw Object.assign(new Error("Event not found"), { status: 404 });
+  if (!instanceId || !await getEventInstance(db, eventSlug, instanceId)) {
+    throw Object.assign(new Error("Event instance not found"), { status: 404 });
+  }
+  const name = String(query || "").trim();
+  if (name.length < 2 || name.length > 80) return [];
+  const escaped = name.replace(/[\\%_]/g, "\\$&");
+  const result = await db.prepare(`SELECT id, name, email FROM users
+    WHERE name IS NOT NULL AND name LIKE ? ESCAPE '\\'
+    ORDER BY lower(name), id LIMIT 10`).bind(`%${escaped}%`).all();
+  return (result.results || []).map(({ id, name, email }) => ({ id, name, email }));
+}
+
+// Door attendance is not an advance signup. The stable event ID deduplicates retries.
+export async function checkInWalkIn(db, eventSlug, input = {}, { requestedInstanceId, actor = "organizer" } = {}) {
+  const event = await getEvent(db, eventSlug);
+  if (!event || event.status === "archived") throw Object.assign(new Error("Event not found"), { status: 404 });
+  if (!requestedInstanceId) throw Object.assign(new Error("Select an event instance."), { status: 400 });
+  const instance = await getEventInstance(db, eventSlug, requestedInstanceId);
+  if (!instance) throw Object.assign(new Error("Event instance not found"), { status: 404 });
+  const mode = input.identity_mode;
+  if (!['existing', 'create'].includes(mode) || Object.keys(input).some(key =>
+    !['walk_in', 'event_instance_id', 'identity_mode', ...(mode === 'existing' ? ['user_id'] : ['name', 'email'])].includes(key))) {
+    throw Object.assign(new Error("Select an existing account or explicitly create a new user."), { status: 400 });
+  }
+  const suppliedEmail = mode === 'create' ? String(input.email || '').trim().toLowerCase() : '';
+  const suppliedName = mode === 'create' ? String(input.name || '').trim() : '';
+  if (mode === 'create' && (suppliedName.length < 2 || suppliedName.length > 120 || suppliedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(suppliedEmail))) {
+    throw Object.assign(new Error("Name and valid email are required for a new user."), { status: 400 });
+  }
+  if (mode === 'existing' && (typeof input.user_id !== 'string' || !input.user_id)) {
+    throw Object.assign(new Error("Select an existing account."), { status: 400 });
+  }
+  const existing = mode === 'existing'
+    ? await getUserById(db, input.user_id)
+    : await db.prepare("SELECT id,name,email FROM users WHERE lower(email)=?").bind(suppliedEmail).first();
+  if (mode === 'existing' && !existing) throw Object.assign(new Error("User not found"), { status: 404 });
+  const checked = existing && await db.prepare(`SELECT checked_in_at FROM event_participant_current_state
+    WHERE event_slug=? AND event_instance_id=? AND user_id=?`).bind(eventSlug, instance.id, existing.id).first();
+  if (mode === 'create' && existing) {
+    const prior = await db.prepare(`SELECT source,data_json FROM event_participant_events WHERE event_slug=? AND event_instance_id=? AND user_id=? AND event_type='checked_in' LIMIT 1`)
+      .bind(eventSlug, instance.id, existing.id).first();
+    if (!checked?.checked_in_at || prior?.source !== 'walk-in' || !prior.data_json?.includes('"identity_mode":"create"') || existing.name?.trim().toLowerCase() !== suppliedName.toLowerCase()) {
+      throw Object.assign(new Error("That email already belongs to an account. Search by name and select it instead."), { status: 409 });
+    }
+  }
+  if (checked?.checked_in_at) return { user_id: existing.id, name: existing.name, email: existing.email, checked_in_at: checked.checked_in_at, already_checked_in: true };
+  const now = new Date().toISOString();
+  const userId = existing?.id || generateId('usr');
+  const statements = [];
+  if (mode === 'create') statements.push(db.prepare(`INSERT INTO users (id,email,name,created_at,updated_at) VALUES (?,?,?,?,?)`)
+    .bind(userId, suppliedEmail, suppliedName, now, now));
+  statements.push(db.prepare(`INSERT OR IGNORE INTO event_participant_events
+    (id,event_slug,event_instance_id,user_id,signup_id,event_type,actor,source,data_json,occurred_at,created_at)
+    VALUES ('evt_' || ? || '_' || ? || '_checked_in', ?, ?, ?,
+      (SELECT id FROM signups WHERE event_instance_id=? AND user_id=?),
+      'checked_in', ?, 'walk-in', ?, ?, ?)`)
+    .bind(instance.id, userId, eventSlug, instance.id, userId, instance.id, userId, actor,
+      JSON.stringify({ manual: true, identity_mode: mode }), now, now));
+  try { await db.batch(statements); }
+  catch (error) {
+    if (mode === 'create' && /UNIQUE constraint failed: users\.email/i.test(String(error))) {
+      throw Object.assign(new Error("That email already belongs to an account. Search by name and select it instead."), { status: 409 });
+    }
+    throw error;
+  }
+  const state = await db.prepare(`SELECT checked_in_at FROM event_participant_current_state WHERE event_slug=? AND event_instance_id=? AND user_id=?`)
+    .bind(eventSlug, instance.id, userId).first();
+  if (!state?.checked_in_at) throw Object.assign(new Error("Check-in could not be confirmed."), { status: 500 });
+  return { user_id: userId, name: existing?.name || suppliedName, email: existing?.email || suppliedEmail,
+    checked_in_at: state.checked_in_at, already_checked_in: state.checked_in_at !== now };
 }
 
 export async function addSignupToEmailList(env, signup, event) {

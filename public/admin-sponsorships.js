@@ -1,7 +1,9 @@
+import { forInstance, requestedInstance, renderContext, eventLabel } from './admin-event-context.js';
 import { switchAdminAccount } from './admin-session.js';
 import { createMutationKeyStore } from './admin-idempotency.js';
+import { formatMoney, moneyInput, parseMoney } from './admin-money.js';
 
-export { createMutationKeyStore };
+export { createMutationKeyStore, parseMoney };
 
 const API = '/api/admin/sponsorships';
 const STATUSES = {
@@ -16,17 +18,6 @@ export function telephoneHref(value) {
   if (!/^\+?\d+$/.test(number)) return null;
   return `tel:${number}${match[2] ? `;ext=${match[2]}` : ''}`;
 }
-
-export function parseMoney(value) {
-  const raw = String(value).trim();
-  if (!raw) return null;
-  if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) throw new Error('Enter a non-negative amount with at most two decimal places.');
-  const [dollars, cents = ''] = raw.split('.');
-  const result = Number(dollars) * 100 + Number(cents.padEnd(2, '0'));
-  if (!Number.isSafeInteger(result)) throw new Error('This amount is too large.');
-  return result;
-}
-
 
 // A save includes the visible UI transition, not just the successful HTTP write.
 // Keep an acknowledged result until refresh/detail rendering also succeeds.
@@ -73,8 +64,7 @@ const phoneLink = (value, missing = 'Not provided') => {
   const href = telephoneHref(phone);
   return href ? `<a class="contact-link" href="${escapeHtml(href)}" aria-label="Call ${escapeHtml(phone)}">${escapeHtml(phone)}</a>` : escapeHtml(phone || missing);
 };
-const money = cents => cents == null ? 'Not set' : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
-const moneyInput = cents => cents == null ? '' : (cents / 100).toFixed(2);
+const money = cents => cents == null ? 'Not set' : formatMoney(cents);
 const dateLabel = value => value ? new Date(`${value.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : 'No date set';
 const timeLabel = value => value ? new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }) : '';
 const initials = value => String(value || '?').split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
@@ -115,7 +105,7 @@ async function request(path, { method = 'GET', body, upload, headers = {}, finge
   if (!response.ok) {
     const error = new Error(data.error || data.message || 'This change could not be saved.');
     error.status = response.status;
-    if (response.status === 403) error.message = 'Admin access is required. An active admin or super admin role is needed to use this workspace.';
+    if (response.status === 403) error.message = 'A global organizer or admin role is required to use this workspace.';
     if (response.status === 409) error.message += ' Your draft has been kept. Review the latest saved version before applying your changes.';
     throw error;
   }
@@ -193,18 +183,49 @@ function showConflictReview(form) {
   });
 }
 
+export function scopeCampaigns(campaigns, motions, events, instanceId) {
+  if (!instanceId) return { campaigns, motions, event: null };
+  const event = events.find(row => row.id === instanceId);
+  if (!event) throw new Error('Event unavailable. Open all campaigns to choose another event.');
+  const linked = forInstance(campaigns, instanceId);
+  const ids = new Set(linked.map(row => row.id));
+  return { campaigns: linked, motions: motions.filter(row => ids.has(row.campaign_id)), event };
+}
+
+export function connectionLabel(row, events) {
+  if (!row.event_instance_id) return 'Standalone · no event linked';
+  const event = events.find(event => event.id === row.event_instance_id);
+  return event ? eventLabel(event) : 'Linked event unavailable';
+}
+
 async function loadData() {
   const [contacts, campaigns, motions, ownerResult, eventResult] = await Promise.all([
     list('/contacts'), list('/campaigns'), list('/motions'), request('/owners'), request('/events'),
   ]);
-  Object.assign(state, { contacts, campaigns, motions, owners: ownerResult.items || [], events: eventResult.items || [] });
+  const events = eventResult.items || [];
+  const scope = scopeCampaigns(campaigns, motions, events, requestedInstance(location.search));
+  Object.assign(state, scope, { contacts, owners: ownerResult.items || [], events });
+  $('#campaign-manage').textContent = state.event && !scope.campaigns.length ? '+ Create linked campaign' : 'Manage campaigns';
+  $('#all-campaigns').hidden = !state.event;
+  $('[data-tab="inbox"]').hidden = Boolean(state.event);
+  $('#campaign-hint').textContent = state.event && !scope.campaigns.length
+    ? 'No campaigns linked yet. Create one here or edit a standalone campaign under All campaigns.' : '';
+  const campaignLinks = $('#event-campaigns');
+  campaignLinks.replaceChildren();
+  if (state.event) for (const campaign of state.campaigns) {
+    const link = document.createElement('a');
+    link.className = 'button secondary small';
+    link.textContent = campaign.name + (campaign.archived_at ? ' · Archived' : '');
+    link.href = '/admin-sponsorships?' + new URLSearchParams({ instance_id: state.event.id, campaign: campaign.id });
+    campaignLinks.append(link);
+  }
   fillFilters();
   render();
 }
 
 function fillFilters() {
-  const campaign = $('#campaign-filter').value || state.selectedCampaign;
-  $('#campaign-filter').innerHTML = option('', 'All campaigns', campaign) + state.campaigns.map(row => option(row.id, `${row.name}${row.archived_at ? ' · Archived' : ''}`, campaign)).join('');
+  const campaign = $('#campaign-filter').value;
+  $('#campaign-filter').innerHTML = option('', state.event ? 'All campaigns for this event' : 'All campaigns', campaign) + state.campaigns.map(row => option(row.id, `${row.name} · ${connectionLabel(row, state.events)}${row.archived_at ? ' · Archived' : ''}`, campaign)).join('');
   const owner = $('#owner-filter').value;
   const ownerRows = [...state.owners];
   for (const motion of state.motions) {
@@ -227,7 +248,7 @@ function renderSummary() {
   const received = current.reduce((sum, row) => sum + Number(row.received_cents || 0), 0);
   const overdue = rows.filter(row => row.overdue).length;
   $('#summary').innerHTML = [
-    ['', 'Prospects in view', rows.length, campaign ? escapeHtml(state.campaigns.find(row => row.id === campaign)?.name || '') : 'Across all campaigns', '↗'],
+    ['', 'Prospects in view', rows.length, campaign ? escapeHtml(state.campaigns.find(row => row.id === campaign)?.name || '') : state.event ? 'All campaigns for this event' : 'Across all campaigns', '↗'],
     ['overdue', 'Overdue follow-ups', overdue, overdue ? 'A conversation to pick back up' : 'You’re all caught up', '◷'],
     ['cash', 'Cash committed', money(committed), `${current.length} current sponsorship${current.length === 1 ? '' : 's'}`, '↗'],
     ['received', 'Cash received', money(received), `${money(Math.max(0, committed - received))} outstanding`, '✓'],
@@ -275,6 +296,10 @@ function renderInbox() {
 }
 
 function render() {
+  const selected = state.campaigns.find(row => row.id === $('#campaign-filter').value);
+  const linkedEvent = state.event || state.events.find(event => event.id === selected?.event_instance_id);
+  renderContext(linkedEvent, 'Sponsorships', state.admin);
+  if (selected && !linkedEvent) $('#event-context').textContent = connectionLabel(selected, state.events);
   renderSummary();
   const config = {
     outreach: ['The weekly review', 'Keep the next conversation moving.', '+ Add prospect'],
@@ -323,7 +348,7 @@ function ownerOptions(selected) {
 }
 
 function campaignOptions(selected, includeArchived = false) {
-  return state.campaigns.filter(row => includeArchived || !row.archived_at).map(row => option(row.id, `${row.name}${row.archived_at ? ' · Archived' : ''}`, selected)).join('');
+  return option('', 'Choose a campaign…', selected) + state.campaigns.filter(row => includeArchived || !row.archived_at).map(row => option(row.id, `${row.name} · ${connectionLabel(row, state.events)}${row.archived_at ? ' · Archived' : ''}`, selected)).join('');
 }
 
 function motionForm(row = {}) {
@@ -342,8 +367,9 @@ function motionForm(row = {}) {
 function newMotion(contactId = '') {
   if (!state.campaigns.some(row => !row.archived_at)) { manageCampaigns(); notice('Create an active campaign before adding prospects.', false, true); return; }
   const selected = $('#campaign-filter').value;
-  const campaignId = state.campaigns.find(row => row.id === selected && !row.archived_at)?.id || state.campaigns.find(row => !row.archived_at)?.id;
+  const campaignId = state.campaigns.find(row => row.id === selected && !row.archived_at)?.id || '';
   openEditor('Add a prospect', '<p class="drawer-callout">Choose a contact from the reusable bank. Outreach, ownership, and history stay specific to this campaign.</p>' + motionForm({ contact_id: contactId, campaign_id: campaignId }), 'START A CONVERSATION');
+  $('#motion-form').elements.campaign_id.required = true;
   bindMotionForm(null);
   $('#create-contact-first').addEventListener('click', () => editContact(null, { useAfterSave: true }));
 }
@@ -364,7 +390,7 @@ function bindMotionForm(row) {
     saving(form, async session => {
       const data = Object.fromEntries(new FormData(form));
       if (!row && !data.contact_id) throw new Error('Choose a business contact first.');
-      if (!data.owner_user_id) throw new Error('An active admin owner is required.');
+      if (!data.owner_user_id) throw new Error('An active organizer or admin owner is required.');
       data.follow_up_on ||= null;
       if (row) {
         data.revision = row.revision;
@@ -394,13 +420,14 @@ async function openMotion(id, focusPayment = false, preserveDraftOnError = false
   try {
     const result = await request(`/motions/${encodeURIComponent(id)}`);
     const row = result.item;
+    if (state.event && !state.campaigns.some(campaign => campaign.id === row.campaign_id)) throw new Error('Prospect belongs to another event.');
     if (result.commitment) result.commitment.logo_url ||= row.logo_url;
     state.detail = result;
     const contact = state.contacts.find(item => item.id === row.contact_id);
     const activities = result.activities || [];
     const email = contact?.email ?? row.email;
     const body = `<section class="inline-contact" aria-label="Primary contact details"><div class="contact-card-heading"><div><span class="contact-caption">Primary contact</span><p><strong>${escapeHtml(contact?.contact_name || row.contact_name || 'Not provided')}</strong></p></div><button class="button secondary small" id="edit-motion-contact">Edit contact</button></div><dl class="contact-details"><dt>Phone</dt><dd>${phoneLink(contact?.phone)}</dd><dt>Email</dt><dd>${email ? `<a class="contact-link" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>` : 'Not provided'}</dd><dt>Campaign</dt><dd>${escapeHtml(row.campaign_name)}</dd></dl></section>
-      ${row.owner_active === false || row.owner_active === 0 ? '<p class="drawer-callout warning">This owner no longer has admin access. Reassign this prospect to an active admin. No overdue reminder will be generated for the former owner.</p>' : ''}
+      ${row.owner_active === false || row.owner_active === 0 ? '<p class="drawer-callout warning">This owner no longer has organizer or admin access. Reassign this prospect to an active owner. No overdue reminder will be generated for the former owner.</p>' : ''}
       ${row.campaign_archived_at ? '<p class="drawer-callout">This campaign is archived. Its history is preserved and overdue reminders are paused.</p>' : ''}
       ${motionForm(row)}
       ${result.commitment ? commitmentForm(result.commitment) : '<section class="form-section"><h3>Sponsorship details</h3><p class="intro">Set the outreach status to Committed to track cash, in-kind support, payment references, and a logo.</p></section>'}
@@ -507,16 +534,20 @@ function editContact(record, { useAfterSave = false, returnMotionId = null } = {
 }
 
 function manageCampaigns(record = null) {
-  const row = record || {};
+  const row = record || { event_instance_id: state.event?.id };
   let archivedAt;
   openEditor(row.id ? `Edit ${row.name}` : 'Manage campaigns', `<p class="drawer-callout">Start a fresh sponsorship list for a new year or event. Contacts remain reusable; outreach and payments stay with their original campaign.</p><form id="campaign-form"><div class="form-grid">
     ${field('name', 'Campaign name', row.name, { required: true, extra: 'placeholder="e.g. HTV 2027"' })}
     ${field('year', 'Year', row.year || new Date().getFullYear() + 1, { type: 'number', required: true, extra: 'min="2000" max="2200"' })}
     ${textarea('purpose', 'Purpose', row.purpose)}
-    ${select('event_instance_id', 'Linked event · optional', option('', 'No event link', row.event_instance_id) + state.events.map(event => option(event.id, `${event.title || event.event_slug || 'Event'}${event.starts_at ? ` · ${dateLabel(event.starts_at)}` : ''}`, row.event_instance_id)).join(''), true)}
+    ${select('event_instance_id', 'Linked event · optional', option('', 'Standalone · no event linked', row.event_instance_id) + state.events.map(event => option(event.id, eventLabel(event), row.event_instance_id)).join(''), true)}
     ${row.id ? `<label class="checkbox-field full"><input name="archived" type="checkbox"${row.archived_at ? ' checked' : ''}><span>Archive this campaign (keep its history; pause reminders)</span></label>` : ''}
   </div><div class="form-actions"><button class="button primary" type="submit">${row.id ? 'Save campaign' : '+ Create campaign'}</button>${row.id ? '<button class="button secondary" id="new-campaign" type="button">New campaign</button>' : ''}</div></form>
-  <div class="campaign-list">${state.campaigns.map(campaign => `<article><div><h3>${escapeHtml(campaign.name)}</h3><p>${escapeHtml(campaign.year)} · ${campaign.archived_at ? 'Archived' : 'Active'} · ${state.motions.filter(motion => motion.campaign_id === campaign.id).length} prospects</p></div><button class="button secondary small" data-edit-campaign="${escapeHtml(campaign.id)}">Edit</button></article>`).join('')}</div>`, 'ANNUAL & EVENT CAMPAIGNS');
+  <div class="campaign-list">${state.campaigns.map(campaign => `<article><div><h3>${escapeHtml(campaign.name)}</h3><p>${escapeHtml(connectionLabel(campaign, state.events))} · ${escapeHtml(campaign.year)} · ${campaign.archived_at ? 'Archived' : 'Active'} · ${state.motions.filter(motion => motion.campaign_id === campaign.id).length} prospects</p></div><button class="button secondary small" data-edit-campaign="${escapeHtml(campaign.id)}">Edit</button></article>`).join('')}</div>`, 'ANNUAL & EVENT CAMPAIGNS');
+  if (state.event && !row.id) $('#campaign-form').elements.event_instance_id.disabled = true;
+  if (row.event_instance_id && !state.events.some(event => event.id === row.event_instance_id)) {
+    $('#campaign-form').elements.event_instance_id.add(new Option('Linked event unavailable', row.event_instance_id, true, true));
+  }
   $('#new-campaign')?.addEventListener('click', () => manageCampaigns());
   if (row.id) configureConflict($('#campaign-form'), `/campaigns/${row.id}`, row, latest => ({ ...latest, archived: latest.archived_at ? 'Yes' : 'No' }));
   $('#campaign-form').addEventListener('submit', event => {
@@ -524,7 +555,7 @@ function manageCampaigns(record = null) {
     const form = event.currentTarget;
     saving(form, async session => {
       const data = Object.fromEntries(new FormData(form));
-      const payload = { name: data.name, year: Number(data.year), purpose: data.purpose, event_instance_id: data.event_instance_id || null };
+      const payload = { name: data.name, year: Number(data.year), purpose: data.purpose, event_instance_id: (!row.id && state.event ? state.event.id : data.event_instance_id) || null };
       if (data.archived) archivedAt ||= row.archived_at || new Date().toISOString();
       if (row.id) Object.assign(payload, { revision: row.revision, archived_at: data.archived ? archivedAt : null });
       const result = await request(row.id ? `/campaigns/${row.id}` : '/campaigns', { method: row.id ? 'PATCH' : 'POST', body: payload, session });
@@ -547,6 +578,13 @@ async function switchWorkspaceAccount(button) {
 }
 
 function bindPage() {
+  $('#campaign-filter').addEventListener('change', event => {
+    const url = new URL(location.href);
+    url.searchParams.delete('motion');
+    if (event.target.value) url.searchParams.set('campaign', event.target.value);
+    else url.searchParams.delete('campaign');
+    history.replaceState(null, '', url);
+  });
   $('#close-editor').addEventListener('click', () => $('#editor').close());
   $('#campaign-manage').addEventListener('click', () => manageCampaigns());
   $('#add-primary').addEventListener('click', () => state.tab === 'contacts' ? editContact() : newMotion());
@@ -598,16 +636,24 @@ async function initialize() {
   try {
     const session = await request('');
     state.user = session.user;
+    try {
+      const me = await fetch('/api/admin/me', { credentials: 'same-origin', cache: 'no-store' }).then(response => response.json());
+      state.admin = Boolean(me.capabilities?.admin);
+      $('#sponsor-admin-link').hidden = !state.admin;
+    } catch { /* Sponsorship authorization is enforced by the API; this only decorates navigation. */ }
     state.previewMode = Boolean(session.preview_mode);
     $('#session-name').textContent = `Signed in as ${state.user.name || state.user.email}`;
     $('#preview-label').hidden = !state.previewMode;
     await loadData();
-    const active = state.campaigns.find(row => !row.archived_at);
-    if (active) { state.selectedCampaign = active.id; $('#campaign-filter').value = active.id; render(); }
+    const requested = new URLSearchParams(location.search).getAll('campaign');
+    const active = requested.length ? state.campaigns.find(row => row.id === requested[0])
+      : state.event && state.campaigns.length === 1 ? state.campaigns[0] : null;
+    if (requested.length && (!active || requested.length !== 1)) throw new Error('Campaign unavailable for this event.');
+    if (active) { $('#campaign-filter').value = active.id; render(); }
     $('#loading').hidden = true;
     $('#app').hidden = false;
     const motion = new URLSearchParams(window.location.search).get('motion');
-    if (motion) await openMotion(motion);
+    if (motion && state.motions.some(row => row.id === motion && (!requested.length || row.campaign_id === active.id))) await openMotion(motion);
   } catch (error) {
     $('#loading').innerHTML = empty('Workspace unavailable', escapeHtml(error.message), '<button type="button" class="button secondary" data-switch-account>Sign in with another account</button> <button class="button secondary" id="retry-load">Try again</button>');
     $('#retry-load').addEventListener('click', () => window.location.reload());

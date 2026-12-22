@@ -1,21 +1,29 @@
 import { runScheduledSponsorshipReminders } from './functions/_lib/domain/sponsorship-reminders.js';
+import { getAccessServiceUser } from './functions/_lib/access-service-user.js';
 import * as adminSponsorships from './functions/api/admin/sponsorships/index.js';
 import * as eventSignups from './functions/api/events/[slug]/signups/index.js';
 import * as adminMe from './functions/api/admin/me.js';
+import * as socialVault from './functions/api/social-vault.js';
 import * as adminRoles from './functions/api/admin/roles.js';
+import * as adminProvisionSuperAdmin from './functions/api/admin/provision-super-admin.js';
 import * as adminWorkflows from './functions/api/admin/workflows.js';
 import * as adminAudit from './functions/api/admin/audit.js';
 import * as adminPhysicalResources from './functions/api/admin/physical-resources/index.js';
 import * as adminPhysicalResource from './functions/api/admin/physical-resources/[id].js';
 import * as adminEventPlans from './functions/api/admin/event-plans/index.js';
 import * as adminEventPlan from './functions/api/admin/event-plans/[id].js';
+import * as adminEventBudgets from './functions/api/admin/event-budgets/index.js';
+import * as adminEventBudget from './functions/api/admin/event-budgets/[id].js';
 import * as authRequestCode from './functions/api/auth/request-code.js';
 import * as authVerifyCode from './functions/api/auth/verify-code.js';
 import * as authMagicLogin from './functions/api/auth/magic-login.js';
 import * as authLogout from './functions/api/auth/logout.js';
 import * as me from './functions/api/me.js';
+import * as dashboard from './functions/api/dashboard.js';
 import * as meProjects from './functions/api/me/projects.js';
 import * as eventCheckins from './functions/api/events/[slug]/checkins/index.js';
+import * as eventInstances from './functions/api/events/[slug]/instances/index.js';
+import * as eventInstance from './functions/api/events/[slug]/instances/[instanceId]/index.js';
 import * as eventCockpit from './functions/api/events/[slug]/instances/[instanceId]/cockpit/index.js';
 import * as eventFollowup from './functions/api/events/[slug]/instances/[instanceId]/followup/index.js';
 import * as eventProjects from './functions/api/events/[slug]/instances/[instanceId]/projects/index.js';
@@ -45,6 +53,7 @@ import * as adminBlogPostPreview from './functions/api/admin/blog-posts/preview.
 import * as adminBlogPost from './functions/api/admin/blog-posts/[id].js';
 import * as blogPosts from './functions/api/blog/posts.js';
 import { loadBlogPost } from './functions/_lib/domain/blog-post.js';
+import { isPublicEvent } from './functions/_lib/domain/events.js';
 import { getDb, getEvent, handleErrors, listEventInstances, listPublishedEventPhotos, renderEventPageHtml } from './functions/_lib/event-platform.js';
 import * as upload from './functions/api/upload.js';
 import * as users from './functions/api/users/index.js';
@@ -57,6 +66,7 @@ const API_ROUTES = {
   '/api/leaderboard': leaderboard,
   '/api/leaderboard/': leaderboard,
   '/api/me': me,
+  '/api/dashboard': dashboard,
   '/api/me/projects': meProjects,
   '/api/projects': projectsPublic,
   '/api/register': register,
@@ -105,6 +115,8 @@ async function routeApiRequest(request, env, ctx, routeModule, params = {}) {
 }
 
 function matchApiRoute(pathname) {
+  const vaultMatch = pathname.match(/^\/api\/social-vault(?:\/(.*))?$/);
+  if (vaultMatch) return { routeModule: socialVault, params: { path: vaultMatch[1] || '' } };
   if (pathname === '/api/admin/sponsorships' || pathname.startsWith('/api/admin/sponsorships/')) {
     return { routeModule: adminSponsorships, params: {} };
   }
@@ -117,8 +129,12 @@ function matchApiRoute(pathname) {
     return { routeModule: adminMe, params: {} };
   }
 
+
   if (pathname === '/api/admin/roles') {
     return { routeModule: adminRoles, params: {} };
+  }
+  if (pathname === '/api/admin/provision-super-admin') {
+    return { routeModule: adminProvisionSuperAdmin, params: {} };
   }
 
   if (pathname === '/api/admin/workflows') {
@@ -184,6 +200,15 @@ function matchApiRoute(pathname) {
     return { routeModule: adminEventPlan, params: { id: decodeURIComponent(adminEventPlanMatch[1]) } };
   }
 
+  if (pathname === '/api/admin/event-budgets' || pathname === '/api/admin/event-budgets/') {
+    return { routeModule: adminEventBudgets, params: {} };
+  }
+
+  const adminEventBudgetMatch = pathname.match(/^\/api\/admin\/event-budgets\/([^/]+)\/?$/);
+  if (adminEventBudgetMatch) {
+    return { routeModule: adminEventBudget, params: { id: decodeURIComponent(adminEventBudgetMatch[1]) } };
+  }
+
   const adminPhysicalResourceMatch = pathname.match(/^\/api\/admin\/physical-resources\/([^/]+)(?:\/(checkouts|photo))?\/?$/);
   if (adminPhysicalResourceMatch) {
     return { routeModule: adminPhysicalResource, params: { id: decodeURIComponent(adminPhysicalResourceMatch[1]), action: adminPhysicalResourceMatch[2] } };
@@ -243,6 +268,11 @@ function matchApiRoute(pathname) {
   if (checkinMatch) {
     return { routeModule: eventCheckins, params: { slug: decodeURIComponent(checkinMatch[1]) } };
   }
+
+  const instanceIndexMatch = pathname.match(/^\/api\/events\/([^/]+)\/instances\/?$/);
+  if (instanceIndexMatch) return { routeModule: eventInstances, params: { slug: decodeURIComponent(instanceIndexMatch[1]) } };
+  const instanceMatch = pathname.match(/^\/api\/events\/([^/]+)\/instances\/([^/]+)\/?$/);
+  if (instanceMatch) return { routeModule: eventInstance, params: { slug: decodeURIComponent(instanceMatch[1]), instanceId: decodeURIComponent(instanceMatch[2]) } };
 
   const cockpitMatch = pathname.match(/^\/api\/events\/([^/]+)\/instances\/([^/]+)\/cockpit\/?$/);
   if (cockpitMatch) {
@@ -313,10 +343,10 @@ async function renderEventPage(request, env) {
     const slug = decodeURIComponent(url.pathname.match(/^\/events\/([^/]+)\/?$/)?.[1] || "");
     const db = getDb(env);
     const event = await getEvent(db, slug);
-    if (!event || event.status === "archived") {
+    if (!isPublicEvent(event)) {
       return new Response("Event not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
-    const instances = await listEventInstances(db, slug);
+    const instances = (await listEventInstances(db, slug)).filter(isPublicEvent);
     const activeInstance = event.active_instance_id
       ? instances.find((instance) => instance.id === event.active_instance_id)
       : null;
@@ -498,13 +528,36 @@ function renderPublicProjectPage(request) {
   });
 }
 
+// Only literal verifier stages reach this private aggregate; no request or error input.
+async function countPalmerDenial(env, stage) {
+  try {
+    await getDb(env).prepare(`INSERT INTO palmer_auth_stage_counts(stage,hits) VALUES (?,1)
+      ON CONFLICT(stage) DO UPDATE SET hits=min(hits+1,2147483647)`).bind(stage).run();
+  } catch { /* Telemetry failure must never alter the denial. */ }
+}
+
 export default {
   async fetch(request, env = {}, ctx = {}) {
     const url = new URL(request.url);
+    const dedicated = env.HTV_ACCESS_HOST && url.hostname === env.HTV_ACCESS_HOST;
+    const diagnose = dedicated && request.method === 'GET' && url.pathname === '/api/admin/me';
+    if (dedicated) {
+      if (!url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+      let stage = 'db_binding';
+      try { await getAccessServiceUser(getDb(env), request, env, value => { stage = value; }); }
+      catch {
+        if (diagnose) {
+          await countPalmerDenial(env, stage);
+        }
+        return new Response('Unauthorized', { status: 401 });
+      }
+    }
     const route = matchApiRoute(url.pathname);
 
     if (route) {
-      return routeApiRequest(request, env, ctx, route.routeModule, route.params);
+      const response = await routeApiRequest(request, env, ctx, route.routeModule, route.params);
+      if (diagnose && response.status === 401) await countPalmerDenial(env, 'route_auth');
+      return response;
     }
 
     if (url.pathname === '/demo-hours' || url.pathname === '/demo-hours/') {

@@ -64,11 +64,12 @@ export function resolveBroadcastConfig(env = {}) {
   return { apiKey, from, replyTo, segmentId };
 }
 
-// Every item in a Resend list. The first request sets no limit, which makes
-// Resend return the whole list at once (one request against its rate limit);
-// pages are followed only if it still reports more.
+// Only a complete broadcast list can establish that a pending send is absent.
+// A partial result must never let a retry release the receipt and send again.
 async function fetchResendList({ apiKey, fetcher, path }) {
   const items = [];
+  const broadcasts = path === '/broadcasts';
+  const cursors = new Set();
   let after = '';
   for (let page = 0; page < 50; page += 1) {
     const url = new URL(path, 'https://api.resend.com');
@@ -82,14 +83,22 @@ async function fetchResendList({ apiKey, fetcher, path }) {
     if (!response.ok) {
       throw httpError(`Could not inspect Resend list ${path} (HTTP ${response.status}).`, 502);
     }
-    const payload = await response.json().catch(() => ({}));
-    const data = payload?.data || payload?.contacts || payload?.segments || [];
-    if (Array.isArray(data)) items.push(...data);
-    if (!payload?.has_more || !Array.isArray(data) || data.length === 0) break;
-    after = data[data.length - 1]?.id;
-    if (!after) break;
+    const payload = await response.json().catch(() => null);
+    const data = broadcasts ? payload?.data : payload?.data ?? payload?.contacts;
+    if (!Array.isArray(data) || (broadcasts && typeof payload.has_more !== 'boolean')) {
+      throw httpError(`Invalid Resend list response for ${path}.`, 502);
+    }
+    if (broadcasts && data.some((item) => typeof item?.id !== 'string' || !item.id.trim()
+      || typeof item.name !== 'string' || !item.name.trim())) {
+      throw httpError('Incomplete broadcast in Resend list.', 502);
+    }
+    items.push(...data);
+    if (!payload.has_more) return items;
+    after = data.at(-1)?.id;
+    if (!after || cursors.has(after)) throw httpError(`Incomplete Resend list for ${path}.`, 502);
+    cursors.add(after);
   }
-  return items;
+  throw httpError(`Resend list for ${path} exceeded the page limit.`, 502);
 }
 
 // Who a new draft is addressed to: the configured segment's name, how many

@@ -52,6 +52,16 @@ export function isSendConfirmation(typed) {
   return String(typed ?? '').trim().toUpperCase() === 'SEND';
 }
 
+// Rebuild the same key after a reload, even if the first response was lost.
+// The server scopes receipts to the signed-in admin. Keep message text out
+// of browser storage and match the server's trimming of the input fields.
+export async function sendKey({ subject, heading = '', message, postSlug = '', segmentId }) {
+  const identity = [subject, heading, message, postSlug, segmentId].map((value) => value.trim());
+  const bytes = new TextEncoder().encode(JSON.stringify(identity));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return 'send-' + Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function postJson(path, body, headers = {}) {
   return readJson(await fetch(path, {
     method: 'POST',
@@ -69,10 +79,8 @@ function initMessageDraft() {
   const audienceLine = $('message-draft-audience');
   let postSlug = '';
   let audience = null;
-  // One Idempotency-Key per request (path and content). Keys are deliberately
-  // never completed: repeating a send or draft replays the one that already
-  // exists instead of sending or creating it again; editing gets a new key.
-  const requestKeys = createMutationKeyStore();
+  // Drafts retain the existing per-page keys. Sends must survive reloads.
+  const draftKeys = createMutationKeyStore();
 
   const setStatus = (message, error = false) => {
     status.className = `text-sm ${error ? 'text-red-300' : 'text-slate-300'}`;
@@ -220,9 +228,12 @@ function initMessageDraft() {
     }
   };
 
-  const handOff = (path) => {
+  const handOff = async (path) => {
     const body = payload({ segmentId: audience.segmentId });
-    return postJson(path, body, { 'Idempotency-Key': requestKeys.key('POST', path, JSON.stringify(body)) });
+    const key = path === '/api/admin/message-drafts/send'
+      ? await sendKey(body)
+      : draftKeys.key('POST', path, JSON.stringify(body));
+    return postJson(path, body, { 'Idempotency-Key': key });
   };
 
   $('message-draft-test').addEventListener('click', () => {

@@ -536,12 +536,12 @@ test('a draft still being created is not created twice (409 while pending)', asy
   const db = adminDb();
   const draft = new MessageDraft({ subject: 's', message: 'm' });
   db.receipts.set(`usr_admin::${DRAFT_KEY}`, { fingerprint: await draft.fingerprint(), status: 'pending', created_at: new Date().toISOString() });
-  const calls = [];
+  const resend = createFakeResend();
   await assert.rejects(
-    createResendDraft(db, draft, { actorUserId: 'usr_admin', key: DRAFT_KEY, segmentId: AUDIENCE, env: RESEND_ENV, fetcher: mockFetch([], calls) }),
+    createResendDraft(db, draft, { actorUserId: 'usr_admin', key: DRAFT_KEY, segmentId: AUDIENCE, env: RESEND_ENV, fetcher: resend.fetch }),
     (error) => error.status === 409 && /still being confirmed/.test(error.message),
   );
-  assert.deepEqual(calls.map((call) => call.init.method || 'GET'), ['GET'], 'only looked for it in Resend');
+  assert.deepEqual(resend.calls.map((call) => call.method), ['GET'], 'only looked for it in Resend');
 });
 
 test('creating a draft needs a signed-in admin and a valid Idempotency-Key', async () => {
@@ -732,6 +732,59 @@ test('a send with a lost response is found in Resend on retry: not sent again, a
   assert.equal((await sendAudits(db)).length, 1);
 });
 
+test('reloading the composer after a lost send reuses the receipt, even in a new tab', async (t) => {
+  const db = await receiptsDb(t);
+  const resend = createFakeResend();
+  const { subject, message } = HACK_HOURS();
+  const body = { subject, message, heading: '', segmentId: AUDIENCE };
+  const key = await messageDraftComposer.sendKey(body);
+  const submit = (key) => sendMessageDraft(db, HACK_HOURS(), {
+    actorUserId: ACTOR, key, segmentId: AUDIENCE, env: RESEND_ENV, fetcher: resend.fetch,
+  });
+  resend.nextCreate = 'lose';
+  await assert.rejects(submit(key), { status: 502 });
+  const fresh = await import('../public/admin-message-draft.js?reload');
+  const retryKey = await fresh.sendKey({ segmentId: AUDIENCE, message: message + ' ', subject });
+  assert.equal(retryKey, key);
+  const retry = await submit(retryKey);
+  assert.equal(retry.replayed, true);
+  assert.equal(retry.broadcastId, resend.broadcasts[0].id);
+  assert.equal(createCalls(resend), 1);
+  assert.equal((await sendAudits(db)).length, 1);
+  for (const field of ['subject', 'message', 'heading', 'postSlug', 'segmentId']) {
+    assert.notEqual(await fresh.sendKey({ ...body, [field]: 'different' }), key, field);
+  }
+});
+
+test('an unreadable or incomplete list after five minutes keeps a lost send pending', async (t) => {
+  const db = await receiptsDb(t);
+  const resend = createFakeResend();
+  resend.nextCreate = 'lose';
+  await assert.rejects(sendOnce(db, resend), { status: 502 });
+  const now = new Date(Date.now() + PENDING_SETTLE_AFTER_MS + 1000);
+  const other = { id: 'other', name: 'Other broadcast' };
+  for (const page of [
+    '{', {}, { data: [] }, { data: null, has_more: false }, { data: [], has_more: 'false' },
+    { data: [{ id: 'missing_name' }], has_more: false }, { data: [], has_more: true },
+    { data: [other], has_more: true }, // repeated cursor
+  ]) {
+    const fetcher = (url, init) => init.method === 'POST'
+      ? resend.fetch(url, init)
+      : Promise.resolve(typeof page === 'string' ? new Response(page) : Response.json(page));
+    await assert.rejects(sendOnce(db, resend, { now, fetcher }), { status: 503 });
+    assert.equal((await storedReceipt(db)).status, 'pending');
+  }
+  assert.equal((await sendAudits(db)).length, 0);
+  const fetcher = (url, init) => new URL(url).searchParams.get('after') === other.id
+    ? resend.fetch(url, init)
+    : Promise.resolve(Response.json({ data: [other], has_more: true }));
+  const retry = await sendOnce(db, resend, { now, fetcher });
+  assert.equal(retry.replayed, true);
+  assert.equal(retry.broadcastId, resend.broadcasts[0].id);
+  assert.equal(createCalls(resend), 1);
+  assert.equal((await sendAudits(db)).length, 1);
+});
+
 test('a send is recorded with its audit event or not at all, so a failed audit write is recorded on retry', async (t) => {
   const db = await receiptsDb(t);
   const resend = createFakeResend();
@@ -873,7 +926,8 @@ test('admin page exposes an email composer that tests, sends after a typed confi
   assert.match(js, /window\.prompt\([^)]*Type SEND to confirm/);
   assert.match(js, /if \(!isSendConfirmation\(typed\)\)/);
   assert.match(js, /This only creates the draft; nothing is sent/);
-  assert.match(js, /'Idempotency-Key': requestKeys\.key\('POST', path, JSON\.stringify\(body\)\)/);
+  assert.match(js, /path === '\/api\/admin\/message-drafts\/send'\s*\? await sendKey\(body\)/);
+  assert.match(js, /'Idempotency-Key': key/);
   for (const source of [section, js]) {
     assert.doesNotMatch(source, /Schedule send|scheduledAt|scheduled_at/, 'nothing is scheduled from admin');
     assert.doesNotMatch(source, /placeholder segment|Recipient placeholder|change recipients/i, 'the audience is real, not a placeholder');

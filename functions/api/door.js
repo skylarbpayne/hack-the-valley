@@ -1,3 +1,4 @@
+import { decorateBadge } from '../_lib/domain/badges.js';
 import qr from 'qrcode-generator';
 import { getDb, getCurrentUserFromRequest, requireOrganizerAccess, handleErrors, resolveParticipationReadiness } from '../_lib/event-platform.js';
 
@@ -44,6 +45,11 @@ export function onRequestPost({request,env}) {
     const facts = await db.prepare(`SELECT count(distinct event_instance_id) visits,max(event_instance_id=?) present
       FROM event_participant_events WHERE event_type='checked_in' AND user_id=?`).bind(row.id,user.id).first();
     if (!facts.present) return respond({error:'Check-in not confirmed. Please see the host.'},409);
-    return respond({title:row.title || row.event_slug,repeat:!result.meta.changes,visits:facts.visits});
+    const repeat = !result.meta.changes;
+    const milestone = !repeat && await db.prepare('SELECT slug FROM attendance_milestones WHERE user_id=? AND event_instance_id=?')
+      .bind(user.id,row.id).first();
+    const badge = milestone ? decorateBadge(milestone) : null;
+    return respond({title:row.title || row.event_slug,repeat,visits:facts.visits,
+      badge:badge ? {name:badge.name,icon_url:badge.icon_url} : null});
   });
 }

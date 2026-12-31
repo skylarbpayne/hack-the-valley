@@ -70,3 +70,6 @@ were not added. No placeholder identities, dates or seat counts ship as live dat
 
 ## Private attendee photo review
 Local Chromium at 320, 390 and 1150 px: event selector, check-in spacing (20px), collapsed management controls, light/dark review and attendee preview. Test accounts on local D1/R2: submit from profile, verify private preview requires authentication, public key 404 before approval, 200 after approval, 404 after unpublishing or decline. Tested rapid date changes and scoped reviewer permissions. No production writes. Decline hides a submission; it does not erase stored media.
+
+## File pickers
+Chromium: /me/projects/ at 390 and 1280 px, light/dark, keyboard and multiple selection. Six actual picker snippets mounted together at 320 px for long-name wrapping and reset checks. Admin workflows and phone camera not tested end to end.

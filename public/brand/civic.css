@@ -222,3 +222,19 @@ body img.story-cover.screen{object-fit:contain}
 .visit-earned strong{font-size:1.12rem;color:var(--ink)}
 .visit-action,.visit-action:hover{display:block;padding:.78rem 1rem;background:var(--action);color:var(--on-action);font-weight:600;border-radius:8px;text-decoration:none;margin-top:1.25rem}
 .visit [hidden]{display:none}
+
+body .submit-shot,#share-photo button{display:inline-flex;align-items:center;min-height:44px;font:600 .94rem/1.4 var(--font-sans);padding:.6rem 1rem;color:var(--civic);background:var(--surface);border:1px solid var(--rule-strong);border-radius:8px;cursor:pointer}
+body .submit-shot{margin-top:1rem}
+#share-photo{width:min(92vw,30rem);background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:1.4rem}
+#share-photo::backdrop{background:rgb(0 0 0 / .5)}
+#share-photo h2{margin:0}
+#share-photo img{display:block;max-height:32vh;max-width:100%;margin:auto}
+#share-photo [hidden]{display:none!important}
+#share-photo .send-event{background:var(--action);color:var(--on-action);border-color:var(--action)}
+#share-photo .cancel-event{border-color:transparent;color:var(--muted)}
+#share-date{color:var(--civic);font-weight:600}
+#share-photo p{margin:.85rem 0;line-height:1.5}
+#share-photo #share-date{margin-top:.45rem}
+#share-photo p:empty{display:none}
+#share-photo .photo-actions{gap:.5rem}
+#share-photo button{padding:.6rem .75rem}

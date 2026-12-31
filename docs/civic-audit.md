@@ -67,3 +67,6 @@ were not added. No placeholder identities, dates or seat counts ship as live dat
 - New post covers default to a room photo; set a specific slug in functions/_shared/covers.js and include a matching image in file-based article HTML.
 
 - Check-in polish: local Chromium 390/1280, light and dark, milestone vs repeat. Profile controls 320/390/1280: keyboard picker, preview, cancel, save, reload, remove.
+
+## Private attendee photo review
+Local Chromium at 320, 390 and 1150 px: event selector, check-in spacing (20px), collapsed management controls, light/dark review and attendee preview. Test accounts on local D1/R2: submit from profile, verify private preview requires authentication, public key 404 before approval, 200 after approval, 404 after unpublishing or decline. Tested rapid date changes and scoped reviewer permissions. No production writes. Decline hides a submission; it does not erase stored media.

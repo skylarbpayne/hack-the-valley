@@ -55,7 +55,7 @@ export async function onRequestGet(context) {
       headers.set("content-type", contentType);
       headers.set("x-content-type-options", "nosniff");
       if (object.httpEtag) headers.set("etag", object.httpEtag);
-      headers.set("cache-control", "public, max-age=3600");
+      headers.set("cache-control", storageKey.startsWith("event-review/") ? "no-store" : "public, max-age=3600");
       return new Response(object.body, { headers });
     }
 

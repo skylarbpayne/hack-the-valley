@@ -29,16 +29,58 @@ const pacific = value => {
 };
 function eventRecord() { return events.find(event => event.slug === selected()); }
 const instanceId = () => $('instance-select').value;
+let reviewVersion=0;
 async function refreshPhotos() {
+  const version=++reviewVersion;
   $('roster').replaceChildren(); $('photos').replaceChildren();
   const id = instanceId();
   const current = eventRecord()?.instances?.find(instance => instance.id === id);
-  $('instance').textContent = current ? `${current.instance_key} · ${current.status} · Check-in and photos apply to this selected date.` : 'No event instance; check-in and photos need one.';
+  $('instance').textContent = current ? `${current.status} · Check-in and photos apply to this date.` : 'No event instance; check-in and photos need one.';
   for (const button of $('instance-status').querySelectorAll('button')) button.disabled = !current || current.status === button.value;
+  $('upload').reset(); $('chosen').textContent=''; $('upload-event').hidden=true;
+  $('review-status').textContent='';
+  $('show-door').disabled=current?.status!=='open';
   if (!id) return;
-  const result = await api(`${path(selected())}/instances/${encodeURIComponent(id)}/photos`);
+  const slug=selected();
+  const url='/api/event-review?'+new URLSearchParams({event:slug,date:id});
+  const result=await api(url);
+  if (version!==reviewVersion || id!==instanceId() || slug!==selected()) return;
+  const pending=result.photos.filter(p=>p.status==='uploaded').length;
+  $('review-status').textContent=pending+' awaiting review · '+(result.photos.length-pending)+' published';
   for (const photo of result.photos || []) {
-    const row = document.createElement('article'); row.textContent = photo.original_filename || photo.id; $('photos').append(row);
+    const row=document.createElement('article');
+    const src=url+'&id='+encodeURIComponent(photo.id);
+    const img=new Image();
+    img.alt='Event photo for review'; img.loading='lazy';
+    const note=document.createElement('strong');
+    const waiting=photo.status==='uploaded';
+    note.textContent=waiting?(photo.own?'Needs another organizer':'Awaiting review'):'Published';
+    const controls=document.createElement('div');
+    controls.className='row';
+    function action(label,verb) {
+      const button=document.createElement('button');
+      button.type='button'; button.textContent=label;
+      button.disabled=verb==='approve';
+      button.onclick=async()=>{
+        if (version!==reviewVersion || id!==instanceId() || slug!==selected()) return;
+        if (!confirm(label+' for this date?')) return;
+        button.disabled=true;
+        try {
+          await api(src+'&action='+verb,{method:'POST'});
+          await refreshPhotos();
+        } catch (error) {button.disabled=false;note.textContent=error.message;}
+      };
+      controls.append(button);
+      return button;
+    }
+    if (waiting && !photo.own) {
+      const approve=action('Approve and publish','approve');
+      img.onload=()=>{approve.disabled=false;};
+      img.onerror=()=>{note.textContent='Preview unavailable. Cannot publish.';};
+    }
+    action(waiting?'Decline':'Unpublish',waiting?'decline':'unpublish').className='quiet';
+    img.src=src;
+    row.append(img,note,controls); $('photos').append(row);
   }
 }
 async function refreshEvent() {
@@ -54,7 +96,7 @@ async function refreshEvent() {
   const instances = eventRecord()?.instances || [];
   for (const instance of instances) {
     const option = document.createElement('option'); option.value = instance.id;
-    option.textContent = `${instance.starts_at ? new Date(instance.starts_at).toLocaleString() : instance.instance_key} · ${instance.status}`;
+    option.textContent = `${instance.starts_at ? new Date(instance.starts_at).toLocaleString('en-US',{month:'short',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'}) : instance.instance_key} · ${instance.status}`;
     selector.append(option);
   }
   selector.value = instances.some(instance => instance.id === previous) ? previous : (event.active_instance_id || instances[0]?.id || '');
@@ -71,7 +113,7 @@ async function init() {
   if (!events.length) throw Error('No event is assigned to this account.');
   for (const event of events) { const option = document.createElement('option'); option.value = event.slug; option.textContent = event.title; $('event').append(option); }
   $('workspace').hidden = false;
-  await refreshEvent(); status('Ready.');
+  await refreshEvent(); status('');
 }
 const walkInPicker = window.createWalkInPicker({
   form: $('walkin-form'), toggle: $('walkin-toggle'), status: $('walkin-status'), api,
@@ -131,9 +173,16 @@ $('search').addEventListener('submit', async event => {
     if (!data.candidates?.length) status('No matching signups.');
   } catch (error) { status(error.message); }
 });
+$('refresh-photos').onclick=()=>refreshPhotos().catch(error=>status(error.message));
+const input=$('upload').elements.photo;
+$('pick-event').onclick=()=>input.click();
+input.onchange=()=>{
+  $('chosen').textContent=input.files[0]?.name || '';
+  $('upload-event').hidden=!input.files.length;
+};
 $('upload').addEventListener('submit', async event => {
   event.preventDefault(); const form = event.currentTarget, file = form.elements.photo.files[0], id = instanceId();
-  if (!id) { status('Select an event date first.'); return; }
+  if (!id || !file) { status('Select an event date and photo first.'); return; }
   try {
     await api(`${path(selected())}/instances/${encodeURIComponent(id)}/photos?filename=${encodeURIComponent(file.name)}&kind=photo`, { method: 'POST', headers: { 'Content-Type': file.type }, body: file });
     form.reset(); await refreshEvent(); status('Photo uploaded.');

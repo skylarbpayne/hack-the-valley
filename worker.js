@@ -31,6 +31,7 @@ import * as eventFollowup from './functions/api/events/[slug]/instances/[instanc
 import * as eventProjects from './functions/api/events/[slug]/instances/[instanceId]/projects/index.js';
 import * as eventProjectsIndex from './functions/api/events/[slug]/projects/index.js';
 import * as eventProjectStatus from './functions/api/events/[slug]/projects/[projectId].js';
+import * as eventReview from './functions/api/event-review.js';
 import * as eventPhotos from './functions/api/events/[slug]/instances/[instanceId]/photos/index.js';
 import * as eventImage from './functions/api/events/[slug]/image.js';
 import * as eventSlug from './functions/api/events/[slug].js';
@@ -68,6 +69,7 @@ const API_ROUTES = {
   '/api/leaderboard': leaderboard,
   '/api/leaderboard/': leaderboard,
   '/api/photo': photo,
+  '/api/event-review': eventReview,
   '/api/door': door,
   '/api/me': me,
   '/api/dashboard': dashboard,

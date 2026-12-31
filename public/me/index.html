@@ -205,6 +205,7 @@
             ${location ? `<span class="rounded-full bg-slate-800 px-2 py-1 text-slate-300">${escapeHtml(location)}</span>` : ""}
             <span class="rounded-full bg-slate-800 px-2 py-1 text-slate-300">${escapeHtml(status)}</span>
           </div>
+          ${event.event_instance_id && event.event_type==='checked_in' ? `<button type="button" class="submit-shot" data-session="${escapeHtml(event.event_instance_id)}" data-event="${escapeHtml(event.event_slug)}">Submit a photo</button>` : ''}
         </li>`;
       }).join("") : emptyItem("No attendance yet. Sign up for Hack Hours to start your history.");
     }
@@ -315,5 +316,19 @@
 
     loadProfile();
   </script>
+  <dialog id="share-photo" aria-labelledby="share-title">
+    <h2 id="share-title">Submit a photo</h2>
+    <p id="share-date"></p>
+    <p>Only submit photos you have permission to share. An organizer must approve each photo before it can appear in the public gallery.</p>
+    <input hidden type="file" accept="image/jpeg,image/png,image/webp" aria-label="Event photo">
+    <img hidden alt="Submission preview">
+    <p role="status"></p>
+    <div class="photo-actions">
+      <button class="pick-event" type="button">Select photo</button>
+      <button class="send-event" type="button" hidden>Send for review</button>
+      <button class="cancel-event" type="button">Cancel</button>
+    </div>
+  </dialog>
+  <script type="module" src="/brand/share-photo.js"></script>
 </body>
 </html>

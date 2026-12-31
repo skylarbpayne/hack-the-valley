@@ -1,0 +1,60 @@
+# Hack the Valley · Calm & Civic review
+
+Local branch design/calm-civic, based on 5b7887c. No production access required.
+The supplied BRAND.md describes the design target, not a list of live capabilities.
+Shared files: public/brand/tokens.css, civic.css, theme.js, media.js and home.js.
+Run npm ci and npm run build:css after editing utility classes. The generated layout.css
+replaces the runtime Tailwind CDN. Fontsource Latin WOFF2 subsets and licenses are local.
+
+## Browser coverage
+
+Chromium, 1280×850 light and 390×850 dark for the main inventory, reduced motion,
+plus separate anonymous checks. Local Wrangler, 38 migrations, local account granted
+the documented development role. No real participant, sponsor, credential or email data.
+Screenshots show the initial viewport; navigation checks do not certify every form submission.
+The first pass exposed low contrast in old admin panels, blog prose and dashboard links,
+a cramped planning refresh button and a tinted recap image. Corrected and rechecked.
+Axe color-contrast and a 200% root text-size document-width probe supplement visual review;
+neither is a full accessibility audit.
+
+| Route | Observed locally | Limits / release check |
+| --- | --- | --- |
+| / | Empty schedule fallback; synthetic open gathering changes CTA to Save a seat; followed to event. Theme switched by keyboard and survived reload. | Mailing list and helper forms retained, external sends not exercised. |
+| /events/ | No upcoming dates, then fixture shows inline signed-in RSVP and missing safety information prompt. Index URL stays put. | Verify capacity, full and registered states on staging. |
+| /events/hack-the-valley-2026/ | Archive, photo, project and feedback paths retained. | No survey response or file upload. |
+| /events/:slug | Actual renderer with local open fixture, safety and signup UI, added missing signup fragment destination. | Not a production event or live RSVP. |
+| /projects/ | Search to zero and reset; award filter; keyboard-opened Decode It; two supplied images loaded for matching fixture slugs. | Preserve direct project URLs; no new reaction backend. |
+| /projects/:event/:slug/ | Worker detail rendered seeded Decode It and award, return link present. | No external repository or demo launches. |
+| /leaderboard/ | Empty list and two synthetic builders; selected second with Enter, passport updated. | No invented activity or uploaded avatars. |
+| /login/ | Anonymous request and code forms; local development code sign-in verified, signed-in redirect to dashboard. | Not real email delivery. |
+| /dashboard/ | Role-based destination cards shown for local user. | Other role permutations not browser-tested. |
+| /me/ | Anonymous redirect; signed-in profile, badges and logout controls present. | Personal details not changed. |
+| /me/projects/ | Local add-project form and empty project list. | No R2 upload or final submission. |
+| /submit | Legacy path resolves to /me/projects/. | Redirect only. |
+| /blog/ | Story index and participant links rendered. | No content changes. |
+| /blog/every-blink-was-a-click/ | Article heading, byline and prose rendered. | Initial viewport only. |
+| /blog/project-spotlight-continuum/ | Article and product image rendered. | External links not exercised. |
+| /blog/project-spotlight-newgen-inspection-scheduler/ | Long title wraps, image visible on desktop. | Initial viewport only. |
+| /blog/welcome-to-the-hack-the-valley-blog/ | Article, links and list rendered. | No email signup. |
+| /blog/:slug/ | Generated HTML from real renderer with synthetic post; headline, article and CTA visible. | Not a published DB post. |
+| /organizer | Operations shell, no assigned event, event selectors visible. | No check-in, walk-in or event change. |
+| /shared-logins/ | Empty local vault screen. | No secrets created, accessed or revealed. |
+| /admin | Signed-out entry and signed-in console. Switched Dashboard, Live ops, Events, People, Resources, Email, Blog and Access on both widths. | No grants, publication, messages, exports or roster edits. |
+| /admin-events | Redirects to /admin. | Redirect only. |
+| /admin/planning/ | Empty event series and draft controls rendered. | No timeline changes. |
+| /admin/budgets/ | No eligible event, disabled start control and empty budget state. | No amounts changed. |
+| /admin-sponsorships | Switched Outreach, Contacts bank, Sponsorships and Preview inbox. | No campaign, payments or outreach. |
+| /admin-sponsorship-packet | Empty campaign and return action rendered. | Populated packet and print output unverified. |
+| /admin-submissions | Token prompt and review filters rendered. | No production token, hide or restore operation. |
+
+## Release decision
+
+Hold release. One unchanged source assertion in tests/hack-hours-cockpit.test.mjs:1507
+expects an arrow after “View project”. BRAND.md §8 prohibits it. The link was exercised
+with the keyboard. Recommend changing that assertion to test the label and destination
+with owner approval. Do not deploy from this review branch.
+
+Preserved the existing signed-in workspace, uploads and separate project details rather
+than replacing them with a demonstration modal/drawer. Showcase-only social counts,
+public attendee lists, cheer actions, photo uploads for avatars and calendar downloads
+were not added. No placeholder identities, dates or seat counts ship as live data.

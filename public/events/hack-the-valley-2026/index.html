@@ -5,19 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hack the Valley 2026 | Hack the Valley</title>
   <meta name="description" content="Hack the Valley 2026 event page with project submissions, event photos, by-the-numbers snapshot, and feedback survey.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = { theme: { extend: { colors: { "bc-blue": "#2563eb", "bc-navy": "#1e293b", "bc-cyan": "#06b6d4", "bc-orange": "#f59e0b", "bc-purple": "#7c3aed", "bc-dark": "#0f172a" }, fontFamily: { sans: ["Inter", "sans-serif"] } } } };
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
-    .gradient-text { background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .gradient-text {color:var(--ink)}
     .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
     .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body class="bg-bc-dark text-slate-100">
   <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-800">
@@ -39,12 +35,8 @@
   </header>
 
   <main>
-    <section class="relative min-h-[82vh] flex items-center overflow-hidden">
-      <div class="absolute inset-0">
-        <img src="/images/events/2026/photos/img_9824.jpg" alt="Students and mentors gathered at Hack the Valley 2026" class="w-full h-full object-cover opacity-35">
-        <div class="absolute inset-0 bg-gradient-to-b from-bc-dark/45 via-bc-dark/80 to-bc-dark"></div>
-      </div>
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+    <section class="sheet intro-block">
+      <div>
         <div class="max-w-4xl">
           <p class="uppercase tracking-[0.35em] text-sm text-bc-cyan font-bold mb-5">May 30, 2026 • CSUB Student Union MPR</p>
           <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">Hack the Valley 2026</h1>
@@ -56,6 +48,10 @@
           </div>
         </div>
       </div>
+      <figure class="mt-8">
+        <img src="/images/events/2026/photos/img_9824.jpg" alt="Students and mentors gathered at Hack the Valley 2026" class="w-full rounded-md">
+        <figcaption>Hack the Valley · CSUB Student Union, May 2026</figcaption>
+      </figure>
     </section>
 
     <section class="py-20 bg-bc-dark">
@@ -147,7 +143,7 @@
       const grid = document.querySelector('#project-grid');
       grid.innerHTML = data.projects.map((project) => {
         const tracks = (project.tracks || []).map((track) => `<span class="bg-bc-cyan/10 text-bc-cyan border border-bc-cyan/30 px-2.5 py-1 rounded-full text-xs font-bold">${escapeText(track)}</span>`).join('');
-        const links = (project.links || []).map((link) => `<a href="${escapeText(link.url)}" target="_blank" rel="noopener noreferrer" class="text-bc-cyan hover:text-cyan-300 font-bold">${escapeText(link.label)} →</a>`).join('');
+        const links = (project.links || []).map((link) => `<a href="${escapeText(link.url)}" target="_blank" rel="noopener noreferrer" class="text-bc-cyan hover:text-cyan-300 font-bold">${escapeText(link.label)}</a>`).join('');
         return `
           <article class="bg-bc-dark border border-slate-700 rounded-2xl p-6 card-hover flex flex-col min-h-full">
             <div class="flex flex-wrap gap-2 mb-4">${tracks || '<span class="text-slate-500 text-sm">Track pending</span>'}</div>

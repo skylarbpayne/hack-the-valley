@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Design contract
+
+Read [BRAND.md](BRAND.md) and [tokens.css](public/brand/tokens.css) before changing any UI, including generated pages and admin. Use the shared [Civic styles](public/brand/civic.css) and theme controls. Preserve route, form, permission and privacy contracts; never substitute showcase data for live records. Check light and dark, keyboard navigation, text zoom and narrow/wide layouts using local fixtures. Run `npm run build:css` after changing utility classes and commit the generated layout.css. Record route checks and gaps in [the audit](docs/civic-audit.md).
+
 Repository instructions for humans and coding agents working on Hack the Valley.
 
 ## Database source of truth

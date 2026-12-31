@@ -5,38 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blog | Hack the Valley</title>
   <meta name="description" content="Updates, recaps, and stories from the Hack the Valley community in Bakersfield and Kern County.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            "bc-blue": "#2563eb",
-            "bc-navy": "#1e293b",
-            "bc-cyan": "#06b6d4",
-            "bc-orange": "#f59e0b",
-            "bc-purple": "#7c3aed",
-            "bc-dark": "#0f172a"
-          },
-          fontFamily: { sans: ["Inter", "sans-serif"] }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
-    .gradient-text {
-      background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
+    .gradient-text {color:var(--ink)}
     .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
     .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body class="bg-bc-dark text-slate-100">
   <nav class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-sm border-b border-slate-800">
@@ -129,7 +106,7 @@
           <p class="text-sm text-bc-cyan font-semibold mb-2">${escapeHtml(formatDate(post.date))}</p>
           <h2 class="text-2xl sm:text-3xl font-black mb-3">${escapeHtml(post.title || post.slug)}</h2>
           <p class="text-slate-300">${escapeHtml(post.excerpt || post.description || "")}</p>
-          <span class="inline-block mt-4 text-bc-cyan font-semibold">Read post →</span>
+          <span class="inline-block mt-4 text-bc-cyan font-semibold">Read post</span>
         </a>
       `).join("");
     }

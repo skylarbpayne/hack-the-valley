@@ -5,13 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects | Hack the Valley</title>
   <meta name="description" content="Explore public Hack the Valley student projects, demos, repositories, tracks, and award winners.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = { theme: { extend: { colors: { 'bc-dark': '#0f172a', 'bc-navy': '#1e293b', 'bc-cyan': '#22d3ee', 'bc-orange': '#f59e0b' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
+    <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
+  <script src="/brand/media.js"></script>
 </head>
 <body class="bg-bc-dark text-white font-sans">
   <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-700">
@@ -33,35 +30,20 @@
   </header>
 
   <main>
-    <section class="relative overflow-hidden py-24">
-      <div class="absolute inset-0">
-        <img src="/images/events/2026/photos/img_9824.jpg" alt="Hack the Valley students building together" class="h-full w-full object-cover opacity-25">
-        <div class="absolute inset-0 bg-gradient-to-b from-bc-dark/40 via-bc-dark/85 to-bc-dark"></div>
-      </div>
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="text-bc-cyan uppercase tracking-[0.24em] text-sm font-black mb-4">Student project showcase</p>
-        <h1 class="max-w-4xl text-5xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">Real projects from Valley builders.</h1>
-        <p class="max-w-3xl text-xl text-slate-300 leading-relaxed">Hack the Valley projects are public by default: demos, repositories, team names, tracks, and award context — without exposing participant contact details or admin-only submission data.</p>
-        <div class="mt-8 flex flex-col sm:flex-row gap-4">
-          <a href="/events/hack-the-valley-2026" class="bg-bc-cyan text-bc-dark px-6 py-3 rounded-lg font-black hover:bg-cyan-300 text-center">Open 2026 recap</a>
-          <a href="/me/projects/" class="border-2 border-bc-orange text-bc-orange px-6 py-3 rounded-lg font-black hover:bg-bc-orange/10 text-center">Manage your project</a>
-        </div>
-      </div>
+    <section class="sheet intro-block" id="projects-hero">
+      <p class="stamp">Public build log · Student project showcase</p>
+      <h1>What Bakersfield built</h1>
+      <p class="lede">Explore local projects, from first prototypes to hackathon winners.</p>
+      <div class="mt-5 flex flex-wrap gap-4 items-center"><a class="action" href="/me/projects/">Share what you built</a> <a href="/events/hack-the-valley-2026">Open 2026 recap</a></div>
     </section>
 
-    <section class="py-14 bg-bc-dark">
+    <section class="pb-14">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
-          <div>
-            <p class="text-bc-orange uppercase tracking-[0.2em] text-xs font-black mb-3">Hack the Valley 2026</p>
-            <h2 class="text-3xl sm:text-4xl font-black">Projects</h2>
-          </div>
-          <div id="project-count" class="text-sm text-slate-400">Loading projects…</div>
-        </div>
-        <div class="mb-8 grid gap-4 rounded-3xl border border-slate-700 bg-bc-navy/60 p-5 md:grid-cols-[minmax(0,1fr)_16rem]" aria-label="Project search and filters">
+        <div id="project-count" class="text-sm text-slate-400 mb-3" aria-live="polite">Loading projects…</div>
+        <div class="mb-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_16rem]" aria-label="Project search and filters">
           <label class="block">
             <span class="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Search projects</span>
-            <input id="project-search" type="search" autocomplete="off" placeholder="Search title, description, team, event, or tag" class="mt-2 w-full rounded-xl border border-slate-600 bg-slate-950/80 px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none focus:ring-2 focus:ring-bc-cyan/30">
+            <input id="project-search" type="search" autocomplete="off" placeholder="Search projects or teams…" class="mt-2 w-full rounded-xl border border-slate-600 bg-slate-950/80 px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none focus:ring-2 focus:ring-bc-cyan/30">
           </label>
           <label class="block">
             <span class="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Event</span>
@@ -71,6 +53,7 @@
           </label>
         </div>
         <div id="projects-error" class="hidden rounded-2xl border border-red-500/40 bg-red-950/40 p-5 text-red-100"></div>
+        <div id="tracks" class="flex flex-wrap gap-4 mb-5"></div>
         <div id="projects-grid" class="grid gap-5 md:grid-cols-2 xl:grid-cols-3"></div>
       </div>
     </section>
@@ -124,14 +107,14 @@
 
     function linkMarkup(project) {
       const links = [];
-      if (project.demo_url) links.push(`<a href="${escapeHtml(project.demo_url)}" target="_blank" rel="noopener noreferrer" class="text-bc-cyan font-bold hover:text-cyan-200">Demo →</a>`);
-      if (project.repo_url) links.push(`<a href="${escapeHtml(project.repo_url)}" target="_blank" rel="noopener noreferrer" class="text-bc-cyan font-bold hover:text-cyan-200">Repository →</a>`);
+      if (project.demo_url) links.push(`<a href="${escapeHtml(project.demo_url)}" target="_blank" rel="noopener noreferrer" class="text-bc-cyan font-bold hover:text-cyan-200">Demo</a>`);
+      if (project.repo_url) links.push(`<a href="${escapeHtml(project.repo_url)}" target="_blank" rel="noopener noreferrer" class="text-bc-cyan font-bold hover:text-cyan-200">Repository</a>`);
       return links.length ? `<div class="mt-5 flex flex-wrap gap-4 text-sm">${links.join('')}</div>` : '';
     }
 
     function heroMarkup(project) {
-      const media = project.hero_media;
-      if (!media?.url) return '';
+      const media = window.civicProjectMedia(project);
+      if (!media?.url) return `<div class="preview"><span class="stamp">${escapeHtml(project.tracks?.[0] || 'Build log')}</span>${escapeHtml(project.title)}</div>`;
       if (media.kind === 'video') {
         return `
           <div class="-mx-6 -mt-6 mb-5 overflow-hidden rounded-t-3xl border-b border-slate-700 bg-slate-950">
@@ -163,7 +146,7 @@
           ${project.team_name ? `<p class="mt-2 text-sm uppercase tracking-[0.14em] text-slate-400 font-bold">${escapeHtml(project.team_name)}</p>` : ''}
           <p class="mt-4 text-slate-300 leading-relaxed">${escapeHtml(project.description || 'Project details coming soon.')}</p>
           ${linkMarkup(project)}
-          <a href="${escapeHtml(url)}" class="mt-5 inline-flex text-sm font-black text-bc-orange hover:text-orange-300">View project →</a>
+          <a href="${escapeHtml(url)}" class="mt-5 inline-flex text-sm font-black text-bc-orange hover:text-orange-300">View project</a>
         </article>
       `;
     }
@@ -187,10 +170,28 @@
       if (events.includes(current)) eventFilter.value = current;
     }
 
+    let track = '';
+    function renderTracks() {
+      const container = document.getElementById('tracks');
+      const options = new Set(allProjects.flatMap(project => project.tracks || []));
+      for (const value of ['', 'Award winners', ...options]) {
+        const button = document.createElement('button');
+        button.textContent = value || 'All';
+        button.setAttribute('aria-pressed', String(track === value));
+        button.onclick = () => {
+          track = value;
+          for (const item of container.children) item.setAttribute('aria-pressed', String(item === button));
+          renderProjects();
+        };
+        container.append(button);
+      }
+    }
+
     function filteredProjects() {
       const query = searchInput.value.trim().toLowerCase();
       const eventSlug = eventFilter.value;
       return allProjects.filter((project) => {
+        if (track === 'Award winners' ? !project.awards?.length : track && !project.tracks?.includes(track)) return false;
         if (eventSlug && project.event_slug !== eventSlug) return false;
         return !query || searchableText(project).includes(query);
       });
@@ -209,12 +210,12 @@
 
     function wireProjectCardClicks() {
       grid.addEventListener('click', (event) => {
-        if (event.target.closest('a, button, input, select, textarea')) return;
+        if (event.target.closest('a, button, input, select, textarea, video')) return;
         const card = event.target.closest('[data-project-card]');
         if (card?.dataset.projectUrl) window.location.href = card.dataset.projectUrl;
       });
       grid.addEventListener('keydown', (event) => {
-        if (!['Enter', ' '].includes(event.key)) return;
+        if (event.target.closest('a,button,video') || !['Enter', ' '].includes(event.key)) return;
         const card = event.target.closest('[data-project-card]');
         if (!card?.dataset.projectUrl) return;
         event.preventDefault();
@@ -229,6 +230,7 @@
         if (!response.ok || data.ok === false) throw new Error(data.error || 'Could not load projects.');
         allProjects = data.projects || [];
         updateEventFilter(allProjects);
+        renderTracks();
         renderProjects();
       } catch (error) {
         console.error(error);

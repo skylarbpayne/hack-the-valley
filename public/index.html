@@ -5,38 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hack the Valley | Bakersfield Tech Community</title>
   <meta name="description" content="Hack the Valley is building a stronger Bakersfield and Kern County tech community through hackathons, student projects, mentorship, and practical AI events.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            "bc-blue": "#2563eb",
-            "bc-navy": "#1e293b",
-            "bc-cyan": "#06b6d4",
-            "bc-orange": "#f59e0b",
-            "bc-purple": "#7c3aed",
-            "bc-dark": "#0f172a"
-          },
-          fontFamily: { sans: ["Inter", "sans-serif"] }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
-    .gradient-text {
-      background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
+    .gradient-text {color:var(--ink)}
     .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
     .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
+  <script src="/brand/media.js"></script>
 </head>
 <body class="bg-bc-dark text-slate-100">
   <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-800">
@@ -58,26 +36,31 @@
   </header>
 
   <main>
-    <section class="relative min-h-[88vh] flex items-center overflow-hidden">
-      <div class="absolute inset-0">
-        <img src="/images/events/2026/photos/img_9824.jpg" alt="Students and mentors gathered at Hack the Valley 2026" class="w-full h-full object-cover opacity-35">
-        <div class="absolute inset-0 bg-gradient-to-b from-bc-dark/50 via-bc-dark/80 to-bc-dark"></div>
-      </div>
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <div class="max-w-4xl">
-          <p class="uppercase tracking-[0.35em] text-sm text-bc-cyan font-bold mb-5">Bakersfield • Kern County • Student builders</p>
-          <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">The Valley needs more people who <span class="gradient-text">build.</span></h1>
-          <p class="text-lg sm:text-2xl text-slate-300 mb-8 max-w-3xl">Hack the Valley is turning one hackathon into a year-round community for students, mentors, organizers, sponsors, and anyone serious about growing local tech talent.</p>
-          <div class="flex flex-col sm:flex-row gap-4">
-            <a href="#updates" class="bg-bc-cyan text-bc-dark px-8 py-4 rounded-lg text-lg font-bold hover:bg-cyan-400 transition text-center">Get community updates</a>
-            <a href="/events/hack-the-valley-2026" class="border-2 border-bc-cyan text-bc-cyan px-8 py-4 rounded-lg text-lg font-bold hover:bg-bc-cyan/10 transition text-center">See Hack the Valley 2026</a>
-            <a href="#help" class="border-2 border-bc-orange text-bc-orange px-8 py-4 rounded-lg text-lg font-bold hover:bg-bc-orange/10 transition text-center">Offer to help</a>
-            <a href="/leaderboard/" class="border-2 border-bc-orange text-bc-orange px-8 py-4 rounded-lg text-lg font-bold hover:bg-bc-orange/10 transition text-center">View leaderboard</a>
-            <a href="/me/projects/" class="border-2 border-slate-500 text-white px-8 py-4 rounded-lg text-lg font-bold hover:border-bc-cyan hover:bg-bc-cyan/10 transition text-center">Open your profile and projects</a>
-          </div>
+    <div class="sheet">
+      <section class="intro-block">
+        <p class="stamp">Kern County civic tech community · Est. 2026</p>
+        <h1>People in Bakersfield are building things. Come meet them.</h1>
+        <p class="lede">Students and working engineers meet for Saturday Hack Hours, evening Demo Hours and our annual hackathon. Bring a project or come see what people are building.</p>
+      </section>
+      <section class="notice" aria-label="Next gathering">
+        <div id="next-session"><strong>Join us at the next gathering</strong><p>Get a note when the next date is announced.</p></div>
+        <aside><a class="action" id="seat" href="#updates">Get community updates</a><a href="/events">All events &amp; schedule</a></aside>
+      </section>
+      <figure>
+        <div class="rooms">
+          <img src="/images/events/2026/photos/img_9824.jpg" alt="The full room of teams working at CSUB">
+          <img src="/images/events/2026/photos/img_9723.jpg" alt="Teammates comparing code on laptops">
+          <img src="/images/events/2026/photos/img_9841.jpg" alt="Builders demonstrating their project">
         </div>
-      </div>
-    </section>
+        <figcaption>Hack the Valley 2026 · CSU Bakersfield · <a href="/events/hack-the-valley-2026">See the recap</a></figcaption>
+      </figure>
+      <section class="strip"><h2>From the build log</h2><div class="builds" id="builds"></div>
+        <a href="/projects/">Explore projects</a> · <a href="/me/projects/">Open your profile and projects</a></section>
+      <section class="strip"><h2>Community regulars</h2><p id="regulars"></p>
+        <a href="/leaderboard/">View leaderboard</a> · <a href="#help">Offer to help</a></section>
+      <section class="strip"><h2>Field notes</h2><a href="/blog/project-spotlight-continuum/">Project spotlight: Continuum</a> · <a href="/blog/">Read all stories</a></section>
+    </div>
+    <script src="/brand/home.js" defer></script>
 
     <section id="updates" class="py-20 bg-bc-navy">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -117,7 +100,7 @@
         <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
           <div>
             <p class="text-bc-cyan uppercase tracking-widest text-sm font-bold mb-3">What this is becoming</p>
-            <h2 class="text-4xl sm:text-5xl font-black mb-6">Not just an event page anymore.</h2>
+            <h2 class="text-4xl sm:text-5xl font-black mb-6">A place to build together.</h2>
             <p class="text-lg text-slate-300 mb-6">The first Hack the Valley proved there is real appetite for practical AI, student projects, mentorship, and a stronger Bakersfield tech network. The next step is turning that proof into a repeatable community surface.</p>
             <div class="grid sm:grid-cols-2 gap-4">
               <div class="bg-bc-navy border border-slate-700 rounded-2xl p-5 card-hover">
@@ -154,7 +137,7 @@
         <div class="flex flex-col lg:flex-row justify-between gap-8 mb-10">
           <div>
             <p class="text-bc-cyan uppercase tracking-widest text-sm font-bold mb-3">Event archive</p>
-            <h2 class="text-4xl font-black mb-3">Hack the Valley 2026 recap is live for review.</h2>
+            <h2 class="text-4xl font-black mb-3">Inside the 2026 hackathon.</h2>
             <p class="text-slate-300 max-w-2xl">Projects, photos, and the by-the-numbers snapshot are now gathered in one place.</p>
           </div>
           <div class="flex items-start">
@@ -183,7 +166,7 @@
         <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-8 items-start">
           <div>
             <p class="text-bc-cyan uppercase tracking-widest text-sm font-bold mb-3">Help build the next one</p>
-            <h2 class="text-4xl sm:text-5xl font-black mb-5">A tech community does not happen by accident.</h2>
+            <h2 class="text-4xl sm:text-5xl font-black mb-5">Help at the next gathering.</h2>
             <p class="text-lg text-slate-300 mb-6">We need people to organize, mentor, host workshops, recruit students, sponsor, take photos, promote, judge, and keep showing up after the first event glow wears off.</p>
             <p class="text-sm text-slate-400">Submit your interest here instead of emailing manually. Organizers will keep your contact details private and follow up from the admin dashboard.</p>
             <a href="/events" class="inline-block mt-8 border-2 border-bc-cyan text-bc-cyan px-6 py-3 rounded-lg font-bold hover:bg-bc-cyan/10 transition">Browse events</a>

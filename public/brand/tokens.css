@@ -1,0 +1,77 @@
+/* Hack the Valley — Canonical Design Tokens (Calm & Civic) */
+
+:root {
+  /* Surfaces */
+  --bg: #FFFFFF;
+  --paper: #F6F8FB;
+  --surface: #FFFFFF;
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --modal-bg: #FFFFFF;
+
+  /* Ink */
+  --ink: #141D2B;
+  --ink-2: #2E3A4D;
+  --muted: #586579;
+
+  /* Borders */
+  --rule: #E2E6EE;
+  --rule-strong: #C9D2E0;
+
+  /* Brand Accent (Civic Blue) */
+  --navy: #1B365D;
+  --civic: #284E86;
+  --civic-hover: #1E3D6B;
+  --civic-wash: #EEF3FA;
+  --civic-border: #D2E0F3;
+
+  /* Status Accent (Open Sage) */
+  --sage: #25644C;
+  --sage-wash: #EAF4F0;
+  --sage-border: #C7E3D7;
+
+  /* Adaptive Logo Strokes */
+  --logo-bracket: #284E86;
+  --logo-peak: #141D2B;
+
+  /* Typography */
+  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout */
+  --container-max: 980px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+[data-theme="dark"] {
+  --bg: #0D131E;
+  --paper: #141C2B;
+  --surface: #121A28;
+  --header-bg: rgba(13, 19, 30, 0.92);
+  --modal-bg: #141C2B;
+
+  --ink: #EDF2FA;
+  --ink-2: #C8D3E4;
+  --muted: #8B9BB2;
+
+  --rule: #222E42;
+  --rule-strong: #32435E;
+
+  --navy: #2A4B7C;
+  --civic: #6C98E0;
+  --civic-hover: #83AAEA;
+  --civic-wash: #162236;
+  --civic-border: #253856;
+
+  --sage: #58B894;
+  --sage-wash: #122822;
+  --sage-border: #1F453A;
+
+  --logo-bracket: #6C98E0;
+  --logo-peak: #EDF2FA;
+}
+
+:root { --action:var(--civic); --action-hover:var(--civic-hover); --on-action:#fff; --danger:#982a32; --warning:#805115; color-scheme:light }
+[data-theme="dark"] { --action:#3662A8; --action-hover:#406cb4; --danger:#ffa9ad; --warning:#f4ce87; color-scheme:dark }

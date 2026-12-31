@@ -5,19 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Events | Hack the Valley</title>
   <meta name="description" content="Upcoming and past Hack the Valley events in Bakersfield and Kern County.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = { theme: { extend: { colors: { "bc-blue": "#2563eb", "bc-navy": "#1e293b", "bc-cyan": "#06b6d4", "bc-orange": "#f59e0b", "bc-purple": "#7c3aed", "bc-dark": "#0f172a" }, fontFamily: { sans: ["Inter", "sans-serif"] } } } };
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
-    .gradient-text { background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .gradient-text {color:var(--ink)}
     .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
     .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body class="bg-bc-dark text-slate-100">
   <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-800">
@@ -39,12 +35,11 @@
   </header>
 
   <main>
-    <section id="events-hero" class="py-24 bg-bc-dark">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="text-bc-cyan uppercase tracking-[0.35em] text-sm font-bold mb-4">Events</p>
-        <h1 class="text-5xl sm:text-6xl font-black mb-6">A growing archive of Valley builders.</h1>
-        <p class="text-xl text-slate-300 max-w-3xl">Upcoming programming, workshops, meetups, mentor nights, and community sessions show here as they are announced.</p>
-      </div>
+    <section class="sheet intro-block" id="events-hero">
+      <p class="stamp">Schedule &amp; gathering rhythm</p>
+      <h1>Events in Bakersfield</h1>
+      <p class="lede">See what neighbors are working on, bring a question, or spend two hours getting your own project moving.</p>
+      <div class="mt-5 flex flex-wrap gap-4 items-center"></div>
     </section>
 
     <section class="pb-20 bg-bc-dark">
@@ -65,7 +60,7 @@
               </div>
               <h2 class="text-3xl font-black mb-3 group-hover:text-bc-cyan transition">Hack the Valley 2026</h2>
               <p class="text-slate-300 mb-5">The first Hack the Valley brought students, mentors, sponsors, and organizers together at CSUB for a focused build day.</p>
-              <span class="text-bc-cyan font-bold">Open recap →</span>
+              <span class="text-bc-cyan font-bold">Open recap</span>
             </div>
           </a>
         </div>
@@ -335,7 +330,7 @@
       `;
     }
 
-    function selectEvent(slug, { scroll = true } = {}) {
+    function selectEvent(slug, { scroll = true, updatePath = true } = {}) {
       const selected = state.events.find((event) => event.slug === slug && event.status !== "archived");
       if (!selected) {
         if (isEventDetailPath) {
@@ -371,7 +366,7 @@
       $("submit-button").textContent = state.completedSignups.has(selected.slug) ? "You're signed up" : "Save my spot";
       $("submit-button").disabled = state.completedSignups.has(selected.slug);
       $("form-message").textContent = state.completedSignups.has(selected.slug) ? "You're already on the list for this event." : "";
-      history.replaceState(null, "", `/events/${encodeURIComponent(slug)}${window.location.hash === "#signup" ? "#signup" : ""}`);
+      if (updatePath) history.replaceState(null, "", `/events/${encodeURIComponent(slug)}${window.location.hash === "#signup" ? "#signup" : ""}`);
       if (scroll) {
         const target = window.location.hash === "#signup" ? $("signup-form") : $("signup-panel");
         target.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -385,7 +380,13 @@
         const data = await response.json();
         state.events = data.events || [];
         renderUpcomingEvents();
+        const first = state.events.filter(event => event.status === 'open' && (!event.ends_at || Date.parse(event.ends_at) > Date.now()))
+          .sort((a, b) => (Date.parse(a.starts_at) || Infinity) - (Date.parse(b.starts_at) || Infinity))[0];
         if (requestedSlug) selectEvent(requestedSlug, { scroll: !isEventDetailPath });
+        else if (first) {
+          $('events-overview-grid').before($('signup-panel'));
+          selectEvent(first.slug, { scroll: false, updatePath: false });
+        }
       } catch (error) {
         $("upcoming-events-panel").innerHTML = noUpcomingMarkup();
         console.warn(error);

@@ -66,7 +66,7 @@ All colors live in `tokens.css`. Never hardcode hex values in components; always
 | `--sage-wash` | `#EAF4F0` | Open status pill background |
 
 ### Dark Mode (`[data-theme="dark"]` — Calm & Civic Night)
-Persist choice in `localStorage` (`htv_theme`) and expose a clean `Dark mode / Light mode` toggle in the header.
+Persist choice in `localStorage` (`htv_theme`) and expose a keyboard-accessible sun/moon switch labeled `Dark mode` in the header.
 | Token | Hex | Role |
 |---|---|---|
 | `--bg` | `#0D131E` | Deep architectural slate canvas |
@@ -95,7 +95,7 @@ Persist choice in `localStorage` (`htv_theme`) and expose a clean `Dark mode / L
 - **Container width:** `max-width: 980px`, `24px` horizontal padding.
 - **Header navigation:** Single sticky bar (`Home`, `Events`, `Projects`, `Community`, `Share a build`, `Dark mode` toggle). Active page gets a `2px` `--civic` bottom underline — no pill buttons in the nav.
 - **Multi-page architecture:**
-  1. **Home (`/`)**: Civic headline, live next-event callout bar (with attendee avatars, seat count, and `Save a seat`), candid room photo mosaic, visual Build Log preview (4 recent builds), Regulars preview, Field Notes / Stories, and Stay in the Loop list signup.
+  1. **Home (`/`)**: Civic headline, prominent inline email signup (optional details collapsed), live next-event callout bar (with attendee avatars, seat count, and `Save a seat`), candid room photo mosaic, visual Build Log preview (4 recent builds), Regulars preview, and Field Notes / Stories.
   2. **Events (`/events`)**: Featured upcoming session with structured agenda (`9:00 / 9:15 / 10:45`), inline RSVP form + seat bar + `.ics` calendar download, year-round gathering formats (Demo Hours, annual hackathon), and past event recap with room gallery.
   3. **Projects (`/projects`)**: Visual 2-column Public Build Log with track filters, search, `Nice build` cheer button, slide-over project detail drawer, and `Share what you built (+5 pts)` modal with screenshot upload.
   4. **Community & Profile (`/leaderboard` & `/me`)**: Interactive **Civic Builder Passport** showing optional profile photo, earned merit badges, shipped projects with thumbnails, clickable builder directory, and transparent scoring (`+2` Hack Hours, `+3` Hackathon, `+5` Project, `+10` Prize, `+20` Overall Winner).

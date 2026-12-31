@@ -24,6 +24,7 @@ preview('/api/events', ({events}) => {
   const action = document.querySelector('#seat');
   action.href = '/events/' + encodeURIComponent(next.slug) + '#signup';
   action.textContent = 'Save a seat';
+  action.hidden = false;
 });
 preview('/api/projects', ({projects}) => {
   for (const project of projects.slice(0,4)) {

@@ -158,3 +158,36 @@ body footer img[src*="HackTheValleyLogo"]{display:none}
   #leaderboard-list{position:sticky;top:6rem}
   body .civic-links{gap:.85rem}
 }
+
+/* The track stays compact inside a full-height hit target. */
+body .civic-wrap button.civic-mode {
+  position:relative; display:grid; align-items:center; width:54px; height:44px;
+  padding:0; margin:0; border:none; background:transparent; border-radius:20px;
+}
+.civic-mode::before {
+  content:""; position:absolute; inset:7px 0; border-radius:16px;
+  background:var(--civic-wash); border:1px solid var(--muted);
+}
+.civic-mode span {
+  position:relative; display:grid; place-items:center; width:24px; height:24px;
+  margin-left:3px; border-radius:50%; background:var(--civic); color:var(--bg);
+  transition:transform .18s ease;
+}
+.civic-mode[aria-checked=true] span {transform:translateX(24px)}
+.civic-mode[aria-checked=true] .sun,.civic-mode[aria-checked=false] .moon {display:none}
+#updates {
+  display:grid; grid-template-columns:1fr 1.16fr; gap:1.5rem; align-items:start;
+  border-top:1px solid var(--rule); padding:1.35rem 0 1.6rem;
+}
+#updates h2 {font-size:1.55rem;margin-bottom:.3rem}
+#updates p,#updates summary {font-size:.89rem}
+#updates p:not([data-subscribe-status]) {color:var(--muted)}
+#updates summary {color:var(--muted);cursor:pointer;margin-top:.5rem;font-size:.8rem}
+#updates details label {margin-top:.8rem}
+.join-row {display:flex;gap:.5rem;flex-wrap:wrap}
+.join-row input {flex:1 1 12rem;padding:.6rem .85rem}
+.join-row button {flex:1 0 auto;min-height:44px}
+@media(max-width:740px){
+  #updates {grid-template-columns:1fr;gap:.85rem}
+  #updates .join-row input {flex-basis:10rem}
+}

@@ -1504,7 +1504,7 @@ test("participant projects workspace lives under /me/projects while /projects is
   assert.doesNotMatch(publicProjects, /\/api\/projects\?event=hack-the-valley-2026/);
   assert.match(publicProjects, /id="project-event-filter"/);
   assert.match(publicProjects, /data-project-card/);
-  assert.match(publicProjects, /View project →/);
+  assert.match(publicProjects, /<a href="\$\{escapeHtml\(url\)\}"[^>]*>View project<\/a>/);
   assert.match(publicProjects, /Contact details and private submission metadata stay out of this view/);
   assert.match(publicProjects, /function heroMarkup\(project\)/);
   assert.match(publicProjects, /<img class="h-48 w-full object-cover"/);

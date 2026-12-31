@@ -16,9 +16,11 @@
     "deploy:ci": "wrangler deploy --keep-vars",
     "sponsorships:setup:local": "node scripts/sponsorships-local.mjs setup",
     "sponsorships:dev": "node scripts/sponsorships-local.mjs dev",
-    "sponsorships:reset:local": "node scripts/sponsorships-local.mjs reset"
+    "sponsorships:reset:local": "node scripts/sponsorships-local.mjs reset",
+    "build:css": "tailwindcss -c tailwind.config.cjs -o public/brand/layout.css --minify"
   },
   "devDependencies": {
+    "tailwindcss": "^3.4.17",
     "wrangler": "^4.0.0"
   },
   "dependencies": {

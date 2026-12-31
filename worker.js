@@ -429,11 +429,10 @@ function renderPublicProjectPageHtml({ eventSlug, projectSlug, origin }) {
   <title>Project | Hack the Valley</title>
   <meta name="description" content="Public Hack the Valley project details with demo, repository, tracks, awards, and team context.">
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script>tailwind.config = { theme: { extend: { colors: { 'bc-dark': '#0f172a', 'bc-navy': '#1e293b', 'bc-cyan': '#22d3ee', 'bc-orange': '#f59e0b' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } } }</script>
+  <link rel="stylesheet" href="/brand/layout.css">
+    <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
+  <script src="/brand/media.js"></script>
 </head>
 <body class="bg-bc-dark text-white font-sans">
   <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-700">
@@ -453,7 +452,7 @@ function renderPublicProjectPageHtml({ eventSlug, projectSlug, origin }) {
   <main class="min-h-screen">
     <section class="py-12 sm:py-16">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <a href="/projects/" class="text-sm font-bold text-bc-cyan hover:text-cyan-200">← Back to projects</a>
+        <a href="/projects/" class="text-sm font-bold text-bc-cyan hover:text-cyan-200">Back to projects</a>
         <div id="project-error" class="hidden mt-8 rounded-2xl border border-red-500/40 bg-red-950/40 p-5 text-red-100"></div>
         <article id="project-detail" class="mt-8 rounded-3xl border border-slate-700 bg-bc-navy/70 p-6 sm:p-8 shadow-2xl shadow-black/20">
           <p class="text-slate-400">Loading public project…</p>
@@ -478,7 +477,7 @@ function renderPublicProjectPageHtml({ eventSlug, projectSlug, origin }) {
       return award.display_text || (event ? (award.title || 'Award') + ' - ' + event : (award.title || 'Award'));
     }
     function heroMarkup(project) {
-      const media = project.hero_media;
+      const media = window.civicProjectMedia(project);
       if (!media?.url) return '';
       const fallbackAlt = (project.title || 'Project') + (media.kind === 'video' ? ' video' : ' image');
       if (media.kind === 'video') return '<div class="mb-8 overflow-hidden rounded-3xl border border-slate-700 bg-slate-950"><video class="max-h-[32rem] w-full object-contain" src="' + escapeHtml(media.url) + '" controls preload="metadata" aria-label="' + escapeHtml(media.alt || fallbackAlt) + '"></video></div>';

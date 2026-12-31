@@ -5,13 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Community Leaderboard | Hack the Valley</title>
   <meta name="description" content="Celebrate Hack the Valley builders by badges, projects, attendance, and awards without exposing private participant data.">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = { theme: { extend: { colors: { 'bc-dark': '#0f172a', 'bc-navy': '#1e293b', 'bc-cyan': '#22d3ee', 'bc-orange': '#f59e0b' }, fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
+    <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body class="bg-bc-dark text-white font-sans">
   <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-700">
@@ -33,25 +29,16 @@
   </header>
 
   <main>
-    <section class="relative overflow-hidden py-20 sm:py-24">
-      <div class="absolute inset-0">
-        <img src="/images/events/2026/photos/img_9824.jpg" alt="Hack the Valley builders" class="h-full w-full object-cover opacity-25">
-        <div class="absolute inset-0 bg-gradient-to-b from-bc-dark/30 via-bc-dark/85 to-bc-dark"></div>
-      </div>
-      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p class="text-bc-cyan uppercase tracking-[0.24em] text-sm font-black mb-4">Community leaderboard</p>
-        <h1 class="max-w-4xl text-5xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">Builders who keep showing up and shipping.</h1>
-        <p class="max-w-3xl text-xl text-slate-300 leading-relaxed">A lighthearted scoreboard for public community signals: badges, projects, Hack Hours check-ins, and Hack the Valley awards. Private participant details stay private, and names use first name + last initial.</p>
-        <div class="mt-8 flex flex-col sm:flex-row gap-4">
-          <a href="/projects/" class="bg-bc-cyan text-bc-dark px-6 py-3 rounded-lg font-black hover:bg-cyan-300 text-center">Explore projects</a>
-          <a href="/me/" class="border-2 border-bc-orange text-bc-orange px-6 py-3 rounded-lg font-black hover:bg-bc-orange/10 text-center">See your badges</a>
-        </div>
-      </div>
+    <section class="sheet intro-block" id="leaderboard-hero">
+      <p class="stamp">Civic member record</p>
+      <h1>Builders who keep showing up</h1>
+      <p class="lede">Private participant details stay private. Select a builder to see their badges and projects.</p>
+      <div class="mt-5 flex flex-wrap gap-4 items-center"><a href="/projects/">Explore projects</a> · <a href="/me/">Your profile</a></div>
     </section>
 
-    <section class="py-14 bg-bc-dark">
+    <section class="pb-14">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-[1fr_22rem] gap-6 items-start">
+        <div class="space-y-8">
           <div>
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
               <div>
@@ -61,7 +48,10 @@
               <div id="leaderboard-count" class="text-sm text-slate-400">Loading leaderboard…</div>
             </div>
             <div id="leaderboard-error" class="hidden rounded-2xl border border-red-500/40 bg-red-950/40 p-5 text-red-100"></div>
-            <div id="leaderboard-list" class="space-y-4"></div>
+            <div class="passport">
+              <div id="leaderboard-list" aria-live="polite"></div>
+              <div id="directory" aria-label="Select a builder"></div>
+            </div>
           </div>
 
           <aside class="rounded-3xl border border-slate-700 bg-bc-navy/70 p-6 shadow-2xl shadow-black/20 lg:sticky lg:top-24">
@@ -160,7 +150,23 @@
         if (!response.ok || data.ok === false) throw new Error(data.error || 'Could not load leaderboard.');
         const rows = data.leaderboard || [];
         count.textContent = `${rows.length} ranked builder${rows.length === 1 ? '' : 's'}`;
-        list.innerHTML = rows.length ? rows.map(leaderboardCard).join('') : '<p class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 text-slate-400">No leaderboard entries yet.</p>';
+        list.innerHTML = rows.length ? leaderboardCard(rows[0]) : '<p class="rounded-2xl border border-slate-700 bg-slate-950/50 p-5 text-slate-400">No leaderboard entries yet.</p>';
+        const directory = document.getElementById('directory');
+        rows.forEach((entry, index) => {
+          const button = document.createElement('button');
+          button.setAttribute('aria-pressed', String(index === 0));
+          for (const field of ['#' + entry.rank, entry.display_name, entry.score + ' pts']) {
+            const cell = document.createElement('span');
+            cell.textContent = field;
+            button.append(cell);
+          }
+          button.onclick = () => {
+            for (const item of directory.children) item.setAttribute('aria-pressed', String(item === button));
+            list.innerHTML = leaderboardCard(entry);
+            if (matchMedia('(max-width:700px)').matches) list.scrollIntoView({block:'start'});
+          };
+          directory.append(button);
+        });
       } catch (error) {
         console.error(error);
         count.textContent = 'Leaderboard unavailable';

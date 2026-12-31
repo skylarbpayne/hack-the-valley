@@ -4,23 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hack the Valley Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: { extend: { colors: { "bc-cyan": "#06b6d4", "bc-navy": "#1e293b", "bc-dark": "#0f172a" }, fontFamily: { sans: ["Inter", "sans-serif"] } } }
-    };
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
   <style>
     #walkin-form [data-walkin-fields][hidden], #walkin-form [data-walkin-search-state][hidden], #walkin-form [data-walkin-selected-state][hidden], #walkin-form [type="submit"][hidden] { display: none !important; }
-    #walkin-form [role="option"][aria-selected="true"] { border-color: #06b6d4; background: #164e63; }
+    #walkin-form [role="option"][aria-selected="true"] { border-color: var(--rule-strong); background: var(--paper); }
     /* Message draft editor (public/admin-message-draft.js): field chips match the Insert buttons. */
     .msg-editor { position: relative; min-height: 16rem; max-height: 36rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
-    .msg-editor:focus { border-color: #06b6d4; }
-    .msg-editor[data-empty="true"]::before { content: attr(data-placeholder); position: absolute; inset: 0.75rem 1rem auto; color: #64748b; pointer-events: none; white-space: pre-line; }
-    .msg-editor.msg-drop-target { border-color: #06b6d4; background: rgba(6, 182, 212, 0.08); }
+    .msg-editor:focus { border-color: var(--rule-strong); }
+    .msg-editor[data-empty="true"]::before { content: attr(data-placeholder); position: absolute; inset: 0.75rem 1rem auto; color: var(--muted); pointer-events: none; white-space: pre-line; }
+    .msg-editor.msg-drop-target { border-color: var(--rule-strong); background: rgba(6, 182, 212, 0.08); }
     @media (max-width: 639px) {
       #admin-section-nav { top: 0.5rem; }
       #admin-nav-items { display: none; max-height: min(65vh, 32rem); overflow-y: auto; overscroll-behavior: contain; }
@@ -32,25 +24,27 @@
     }
     .msg-editor h2 { margin: 0.5rem 0; font-size: 1.25rem; font-weight: 800; }
     .msg-editor h3 { margin: 0.5rem 0; font-size: 1.05rem; font-weight: 800; }
-    .msg-editor a { color: #22d3ee; text-decoration: underline; }
-    .msg-editor strong, .msg-editor b { color: #fff; font-weight: 800; }
-    .msg-chip { display: inline-block; margin: 0 2px; padding: 0 10px; border: 1px solid rgba(6, 182, 212, 0.6); border-radius: 9999px; background: rgba(6, 182, 212, 0.15); color: #67e8f9; font-size: 0.75rem; font-weight: 700; line-height: 1.5rem; white-space: nowrap; user-select: none; }
+    .msg-editor a { color: var(--civic); text-decoration: underline; }
+    .msg-editor strong, .msg-editor b { color: var(--ink); font-weight: 800; }
+    .msg-chip { display: inline-block; margin: 0 2px; padding: 0 10px; border: 1px solid rgba(6, 182, 212, 0.6); border-radius: 9999px; background: rgba(6, 182, 212, 0.15); color: var(--civic); font-size: 0.75rem; font-weight: 700; line-height: 1.5rem; white-space: nowrap; user-select: none; }
     button.msg-chip { cursor: grab; }
-    button.msg-chip:hover { border-color: #06b6d4; background: rgba(6, 182, 212, 0.25); }
-    .msg-image { margin: 0.75rem 0; padding: 0.5rem; border: 1px dashed #475569; border-radius: 0.75rem; white-space: normal; }
+    button.msg-chip:hover { border-color: var(--rule-strong); background: rgba(6, 182, 212, 0.25); }
+    .msg-image { margin: 0.75rem 0; padding: 0.5rem; border: 1px dashed var(--rule-strong); border-radius: 0.75rem; white-space: normal; }
     .msg-image img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 0.5rem; }
-    .msg-image-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; color: #cbd5e1; }
-    .msg-image-tools button { padding: 0.125rem 0.625rem; border: 1px solid #475569; border-radius: 9999px; font-weight: 700; }
-    .msg-image-tools button[aria-pressed="true"] { border-color: #06b6d4; background: rgba(6, 182, 212, 0.15); color: #67e8f9; }
-    .msg-image-tools button[data-image-remove] { margin-left: auto; border-color: rgba(248, 113, 113, 0.5); color: #fca5a5; }
-    .msg-image-tools input[type="range"] { width: 7rem; accent-color: #06b6d4; }
-    .msg-image-tools input[type="text"] { flex: 1 1 8rem; min-width: 6rem; padding: 0.25rem 0.5rem; border: 1px solid #475569; border-radius: 0.375rem; background: #0f172a; color: #fff; }
+    .msg-image-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--ink-2); }
+    .msg-image-tools button { padding: 0.125rem 0.625rem; border: 1px solid var(--rule-strong); border-radius: 9999px; font-weight: 700; }
+    .msg-image-tools button[aria-pressed="true"] { border-color: var(--rule-strong); background: rgba(6, 182, 212, 0.15); color: var(--civic); }
+    .msg-image-tools button[data-image-remove] { margin-left: auto; border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+    .msg-image-tools input[type="range"] { width: 7rem; accent-color: var(--civic); }
+    .msg-image-tools input[type="text"] { flex: 1 1 8rem; min-width: 6rem; padding: 0.25rem 0.5rem; border: 1px solid var(--rule-strong); border-radius: 0.375rem; background: var(--surface); color: var(--ink); }
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body class="bg-bc-dark text-slate-100 font-sans min-h-screen">
   <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <section id="login-panel" class="max-w-xl mx-auto bg-bc-navy border border-slate-700 rounded-3xl p-6 sm:p-8 mt-10">
-      <a href="/events" class="text-bc-cyan text-sm">← Public events</a>
+      <a href="/events" class="text-bc-cyan text-sm">Public events</a>
       <h1 class="text-4xl font-black mt-4">Hack the Valley Admin</h1>
       <p class="text-slate-400 mt-2">Sign in with your Hack the Valley account. Admin access now comes from active roles on your session, not the old shared password.</p>
       <div id="login-actions" class="mt-6 space-y-4">
@@ -67,7 +61,7 @@
     <section id="admin-app" class="hidden">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
-          <a href="/events" class="text-bc-cyan text-sm">← Public events</a>
+          <a href="/events" class="text-bc-cyan text-sm">Public events</a>
           <h1 class="text-4xl font-black mt-2">Hack the Valley Admin</h1>
           <p class="text-slate-400 mt-2 max-w-2xl">A sectioned admin console for live ops, event setup, participants, resources, and access control. Admin actions require your signed-in session to have an active <code>admin</code> or <code>super_admin</code> role.</p>
         </div>
@@ -397,7 +391,7 @@
           <label class="block"><span class="text-sm font-semibold">Action</span><select name="action" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-4 py-3 text-white"><option value="grant">Grant</option><option value="revoke">Revoke</option></select></label>
           <button class="bg-violet-300 text-bc-dark px-5 py-3 rounded-lg font-black hover:bg-violet-200">Apply</button>
         </form>
-        <p class="sm:hidden text-xs text-slate-400 mb-2">Swipe sideways to see all role columns →</p>
+        <p class="sm:hidden text-xs text-slate-400 mb-2">Swipe sideways to see all role columns</p>
         <div id="admin-role-list" role="region" aria-label="Role grants table, scroll sideways for all columns" tabindex="0" class="overflow-x-auto text-sm text-slate-300"></div>
         <div class="mt-6 border-t border-slate-700 pt-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
@@ -414,7 +408,7 @@
             <button class="bg-violet-300 text-bc-dark px-5 py-3 rounded-lg font-black hover:bg-violet-200">Grant social manager · reveal only</button>
           </form>
           <p id="social-manager-status" role="status" class="text-sm text-slate-400">Active explicit vault grants are listed below; owner grants are read-only here. The account must sign in once before a member grant.</p>
-          <p class="sm:hidden text-xs text-slate-400 mt-3">Swipe sideways to see all vault columns →</p>
+          <p class="sm:hidden text-xs text-slate-400 mt-3">Swipe sideways to see all vault columns</p>
           <div id="social-manager-list" role="region" aria-label="Vault grants table, scroll sideways for all columns" tabindex="0" class="mt-3 overflow-x-auto text-sm text-slate-300"></div>
         </div>
       </section>

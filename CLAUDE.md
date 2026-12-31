@@ -1,10 +1,14 @@
 # CLAUDE.md
 
+## Design contract
+
+Read [BRAND.md](BRAND.md) and [tokens.css](public/brand/tokens.css) before changing any UI, including generated pages and admin. Use the shared [Civic styles](public/brand/civic.css) and theme controls. Preserve route, form, permission and privacy contracts; never substitute showcase data for live records. Check light and dark, keyboard navigation, text zoom and narrow/wide layouts using local fixtures. Run `npm run build:css` after changing utility classes and commit the generated layout.css. Record route checks and gaps in [the audit](docs/civic-audit.md).
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-Hack the Valley 2026 is a static landing page for a 50+ student one-day hackathon event in Bakersfield, California on May 30, 2026. The site is deployed as a Cloudflare Worker + Assets app using Wrangler.
+Hack the Valley is a year-round Bakersfield builder community with public, member, organizer and admin pages. The site is deployed as a Cloudflare Worker + Assets app using Wrangler.
 
 ## Development
 

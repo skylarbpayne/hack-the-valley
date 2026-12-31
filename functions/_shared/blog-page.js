@@ -30,40 +30,22 @@ export function renderBlogPostPage({ title, description = '', date = null, bodyH
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${safeTitle} | Hack the Valley</title>
   <meta name="description" content="${safeDescription}">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            "bc-blue": "#2563eb",
-            "bc-navy": "#1e293b",
-            "bc-cyan": "#06b6d4",
-            "bc-orange": "#f59e0b",
-            "bc-purple": "#7c3aed",
-            "bc-dark": "#0f172a"
-          },
-          fontFamily: { sans: ["Inter", "sans-serif"] }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
     /* Article prose styling — applies inside .post-body so post HTML stays clean. */
     .post-body > * + * { margin-top: 1.25rem; }
     .post-body h2 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 800; margin-top: 2.5rem; }
     .post-body h3 { font-size: 1.375rem; line-height: 1.875rem; font-weight: 700; margin-top: 2rem; }
-    .post-body p, .post-body li { color: #cbd5e1; font-size: 1.125rem; line-height: 1.85rem; }
-    .post-body a { color: #22d3ee; text-decoration: underline; }
-    .post-body a:hover { color: #67e8f9; }
+    .post-body p, .post-body li { color: var(--ink-2); font-size: 1.125rem; line-height: 1.85rem; }
+    .post-body a { color: var(--civic); text-decoration: underline; }
+    .post-body a:hover { color: var(--civic); }
     .post-body ul { list-style: disc; padding-left: 1.5rem; }
     .post-body ol { list-style: decimal; padding-left: 1.5rem; }
-    .post-body img { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 1rem; border: 1px solid #334155; }
+    .post-body img { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 1rem; border: 1px solid var(--rule-strong); }
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body class="bg-bc-dark text-slate-100">
   <nav class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-sm border-b border-slate-800">
@@ -93,7 +75,7 @@ export function renderBlogPostPage({ title, description = '', date = null, bodyH
 
   <main class="py-14 sm:py-20">
     <article class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <a href="/blog/" class="text-sm text-bc-cyan font-semibold hover:text-cyan-300">← All posts</a>
+      <a href="/blog/" class="text-sm text-bc-cyan font-semibold hover:text-cyan-300">All posts</a>
 
       <header class="mt-6 mb-10">
         <p class="text-sm text-bc-cyan font-semibold mb-3">${dateLabel}</p>

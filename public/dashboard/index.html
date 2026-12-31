@@ -5,20 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Dashboard · Hack the Valley</title>
   <style>
-    :root{font-family:Inter,system-ui,sans-serif;color:#f3f8fc;background:#0f172a;color-scheme:dark}
-    *{box-sizing:border-box}body{margin:0}a{color:inherit}header{border-bottom:1px solid #334155;background:#111d31}
+    :root{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--surface);color-scheme:dark}
+    *{box-sizing:border-box}body{margin:0}a{color:inherit}header{border-bottom:1px solid var(--rule-strong);background:var(--paper)}
     .wrap{width:min(100% - 2rem,1080px);margin:auto}nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0}
-    .brand{font-size:1.1rem;font-weight:900;text-decoration:none}nav a:last-child{color:#67e8f9}
+    .brand{font-size:1.1rem;font-weight:900;text-decoration:none}nav a:last-child{color:var(--civic)}
     main{padding:clamp(2rem,6vw,4rem) 0}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:.5rem 0}
-    .eyebrow{color:#67e8f9;font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-    .muted{color:#bac9d9}.intro{max-width:55ch;line-height:1.6}.account{overflow-wrap:anywhere}
+    .eyebrow{color:var(--civic);font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .muted{color:var(--ink-2)}.intro{max-width:55ch;line-height:1.6}.account{overflow-wrap:anywhere}
     #links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;margin:2rem 0;list-style:none;padding:0}
-    #links a{display:block;min-height:132px;padding:1.4rem;border:1px solid #3a5067;border-radius:18px;background:#19283e;text-decoration:none;transition:border-color .2s,transform .2s}
-    #links a:hover,#links a:focus-visible{border-color:#67e8f9;transform:translateY(-2px);outline-offset:3px}
-    #links strong{display:block;font-size:1.15rem;margin-bottom:.55rem}#links span{color:#bac9d9;line-height:1.5}
-    #status{min-height:1.5rem}footer{padding:2rem 0;border-top:1px solid #334155;color:#bac9d9;font-size:.9rem}
+    #links a{display:block;min-height:132px;padding:1.4rem;border:1px solid var(--rule-strong);border-radius:18px;background:var(--surface);text-decoration:none;transition:border-color .2s,transform .2s}
+    #links a:hover,#links a:focus-visible{border-color:var(--rule-strong);transform:translateY(-2px);outline-offset:3px}
+    #links strong{display:block;font-size:1.15rem;margin-bottom:.55rem}#links span{color:var(--ink-2);line-height:1.5}
+    #status{min-height:1.5rem}footer{padding:2rem 0;border-top:1px solid var(--rule-strong);color:var(--ink-2);font-size:.9rem}
     @media(max-width:480px){nav{align-items:flex-start}.wrap{width:min(100% - 1.5rem,1080px)}#links{margin-top:1.5rem}#links a{min-height:110px}}
   </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
 </head>
 <body>
   <header><nav class="wrap" aria-label="Main"><a class="brand" href="/">Hack the Valley</a><a href="/events">Explore events</a></nav></header>

@@ -58,3 +58,12 @@ Preserved the existing signed-in workspace, uploads and separate project details
 than replacing them with a demonstration modal/drawer. Showcase-only social counts,
 public attendee lists, cheer actions, photo uploads for avatars and calendar downloads
 were not added. No placeholder identities, dates or seat counts ship as live data.
+
+## Community and door check-in
+
+- In Organizer or Admin check-in select an open dated session, then Show check-in QR. Display it in the room. Codes are reusable for the same instance, not proof of location; anyone sent the link during the window could use it. Close the date to stop scans. Opens 30 minutes before start and ends at the scheduled end. Manual check-in remains available.
+- Local Worker with synthetic member: Chromium 390 and 1280 px organizer QR decoded from screenshots with jsQR. Verified signed-out return path (not actual email delivery), fifth visit, repeat scan, profile milestone dates, portrait preview/upload/removal, and static blog index. Checked the two admin post cover assets separately; no production writes or physical phone scan.
+- Migration 0039 derives attendance milestones retroactively from distinct dated check-ins. Never infer attendance from registration, project membership or mailing lists. Public leaderboard eligibility remains unchanged. Public portraits are optional, with a fresh URL on replacement.
+- New post covers default to a room photo; set a specific slug in functions/_shared/covers.js and include a matching image in file-based article HTML.
+
+- Check-in polish: local Chromium 390/1280, light and dark, milestone vs repeat. Profile controls 320/390/1280: keyboard picker, preview, cancel, save, reload, remove.

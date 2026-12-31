@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check in · Hack the Valley</title>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
+</head>
+<body>
+  <main class="visit">
+    <div role="status" aria-atomic="true">
+      <div class="visit-seal" hidden aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16l7 7L26 9"/></svg>
+      </div>
+      <p id="event-name"></p>
+      <h1>Checking you in…</h1>
+      <p id="result"></p>
+      <div class="visit-earned" hidden>
+        <img alt="" width="48" height="48">
+        <div><small>Badge earned</small><strong></strong></div>
+      </div>
+    </div>
+    <a class="visit-action" href="/me/" hidden>View my badges</a>
+  </main>
+  <script>
+    const find = selector => document.querySelector(selector);
+    function problem(message, profile = false) {
+      find('h1').textContent = 'Check-in incomplete';
+      find('#result').textContent = message;
+      if (profile) {
+        find('.visit-action').textContent = 'Update my profile';
+        find('.visit-action').hidden = false;
+      }
+    }
+    async function scan() {
+      const token = location.hash.slice(1);
+      if (!/^[a-f0-9-]{36}$/.test(token)) return problem('Scan the QR code at the door.');
+      const response = await fetch('/api/door',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+      if (response.status === 401) {
+        location.replace('/login/?next='+encodeURIComponent('/check-in/#'+token));
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok) return problem(data.error || 'Please ask the host for help.', response.status === 422);
+      find('.visit-seal').hidden = false;
+      find('#event-name').textContent = data.title;
+      find('h1').textContent = data.repeat ? 'Already checked in' : 'You’re checked in!';
+      find('#result').textContent = data.visits === 1 ? 'Your first visit. Welcome!' : data.visits + ' visits to Hack the Valley';
+      if (data.badge) {
+        find('.visit-earned img').src = data.badge.icon_url;
+        find('.visit-earned strong').textContent = data.badge.name;
+        find('.visit-earned').hidden = false;
+      }
+      find('.visit-action').hidden = false;
+    }
+    scan().catch(()=>problem('Scan again or ask the host to confirm your visit.'));
+  </script>
+</body>
+</html>

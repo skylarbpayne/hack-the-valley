@@ -1,3 +1,4 @@
+import { cover } from '../../_shared/covers.js';
 import { getDb, handleErrors, jsonResponse, methodNotAllowed } from '../../_lib/event-platform.js';
 import { listPublishedBlogPosts } from '../../_lib/domain/blog-post.js';
 
@@ -12,7 +13,7 @@ export async function onRequestGet(context) {
       origin: new URL(context.request.url).origin,
       db: getDb(context.env),
     });
-    return jsonResponse({ ok: true, posts });
+    return jsonResponse({ ok: true, posts: posts.map(post=>({...post, cover:cover(post.slug)})) });
   });
 }
 

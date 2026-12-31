@@ -43,5 +43,14 @@ preview('/api/projects', ({projects}) => {
   }
 });
 preview('/api/leaderboard?limit=5', ({leaderboard}) => {
-  document.querySelector('#regulars').textContent = leaderboard.map(entry => entry.display_name).join(' · ');
+  for (const entry of leaderboard) {
+    const item=document.createElement('span');
+    if (entry.photo_url) {
+      const photo=new Image(32,32);
+      photo.alt=''; photo.className='portrait'; photo.src=entry.photo_url;
+      item.append(photo);
+    }
+    item.append(entry.display_name);
+    document.querySelector('#regulars').append(item);
+  }
 });

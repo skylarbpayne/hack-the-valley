@@ -18,6 +18,8 @@ import * as authRequestCode from './functions/api/auth/request-code.js';
 import * as authVerifyCode from './functions/api/auth/verify-code.js';
 import * as authMagicLogin from './functions/api/auth/magic-login.js';
 import * as authLogout from './functions/api/auth/logout.js';
+import * as photo from './functions/api/photo.js';
+import * as door from './functions/api/door.js';
 import * as me from './functions/api/me.js';
 import * as dashboard from './functions/api/dashboard.js';
 import * as meProjects from './functions/api/me/projects.js';
@@ -65,6 +67,8 @@ const API_ROUTES = {
   '/api/media': media,
   '/api/leaderboard': leaderboard,
   '/api/leaderboard/': leaderboard,
+  '/api/photo': photo,
+  '/api/door': door,
   '/api/me': me,
   '/api/dashboard': dashboard,
   '/api/me/projects': meProjects,

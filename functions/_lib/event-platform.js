@@ -665,6 +665,9 @@ function derivedLeaderboardBadges(row = {}) {
   if (Number(row.project_count) > 0) badges.push(decorateBadge({ slug: "submitted-project" }));
   if (Number(row.prize_awards) > 0) badges.push(decorateBadge({ slug: "won-prize-htv-2026" }));
   if (Number(row.overall_winner) > 0) badges.push(decorateBadge({ slug: "won-overall-htv-2026" }));
+  for (const [n,slug] of [[1,'first-attendance'],[2,'repeat-attendee'],[3,'three-time-attendee'],[5,'five-visits'],[10,'ten-visits']]) {
+    if (row.visits >= n) badges.push(decorateBadge({slug}));
+  }
   return badges;
 }
 
@@ -694,13 +697,15 @@ export async function listCommunityLeaderboard(db, { limit = 50 } = {}) {
     WITH facts AS (
       SELECT
         u.id AS user_id,
+        (SELECT token FROM member_photos WHERE user_id=u.id) AS portrait,
+        (SELECT count(distinct event_instance_id) FROM event_participant_events WHERE user_id=u.id AND event_type='checked_in') AS visits,
         COALESCE(
           NULLIF(TRIM(u.name), ''),
           NULLIF(TRIM(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, '')), ''),
           'Community member'
         ) AS display_name,
         COUNT(DISTINCT CASE WHEN eps.id IS NOT NULL THEN p.id END) AS project_count,
-        COUNT(DISTINCT CASE WHEN epe.event_slug = 'hack-hours' AND epe.event_type = 'checked_in' THEN epe.id END) AS hack_hours_checkins,
+        COUNT(DISTINCT CASE WHEN epe.event_slug = 'hack-hours' AND epe.event_type = 'checked_in' THEN COALESCE(epe.event_instance_id,epe.id) END) AS hack_hours_checkins,
         MAX(CASE WHEN epe.event_slug = 'hack-the-valley-2026' AND epe.event_type = 'checked_in' THEN 1 ELSE 0 END) AS attended_htv_2026,
         COUNT(DISTINCT epa.id) AS prize_awards,
         MAX(CASE WHEN epa.award_slug = 'overall' OR lower(epa.award_title) LIKE '%overall%' THEN 1 ELSE 0 END) AS overall_winner
@@ -764,6 +769,7 @@ export async function listCommunityLeaderboard(db, { limit = 50 } = {}) {
     }));
     return {
       rank: index + 1,
+      photo_url: row.portrait ? "/api/photo?id="+row.portrait : null,
       display_name: publicLeaderboardDisplayName(row.display_name),
       score: Number(row.score) || leaderboardScore(row),
       badge_count: badges.length,
@@ -814,6 +820,7 @@ export async function getUserCommunityState(db, userId) {
     `).bind(userId).all(),
     db.prepare(`
       SELECT
+        (SELECT slug FROM attendance_milestones m WHERE m.user_id=epe.user_id AND m.event_instance_id=epe.event_instance_id AND m.stamp=epe.occurred_at) AS milestone,
         epe.event_slug,
         epe.event_instance_id,
         epe.event_type,
@@ -903,6 +910,9 @@ export async function getUserCommunityState(db, userId) {
   }));
   const projectRows = (projects.results || []).map(sanitizeProjectRow);
   const storedBadges = badges || [];
+  const milestones = (attendance.results || []).filter(row=>row.milestone).map(row=>decorateBadge({
+    slug:row.milestone, awarded_at:row.occurred_at, event_instance_id:row.event_instance_id
+  }));
   const derivedBadges = deriveBadgesFromFacts({ attendance: attendanceRows, projects: projectRows, projectAwards: projectAwards.results || [] });
   const safetyProfile = safetyProfileFromPerson(user);
   return {
@@ -930,7 +940,7 @@ export async function getUserCommunityState(db, userId) {
       updated_at: row.updated_at || null,
       present: Boolean(row.present)
     })),
-    badges: dedupeBadges([...storedBadges, ...derivedBadges]),
+    badges: dedupeBadges([...storedBadges, ...derivedBadges, ...milestones]),
     projects: projectRows
   };
 }

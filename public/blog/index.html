@@ -103,6 +103,7 @@
       const sorted = posts.slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
       listEl.innerHTML = sorted.map((post) => `
         <a href="/blog/${encodeURIComponent(post.slug)}" class="block bg-bc-navy border border-slate-700 rounded-2xl p-6 sm:p-8 card-hover">
+          <img class="story-cover ${post.cover?.endsWith('.png')?'screen':''}" alt="" loading="lazy" src="${escapeHtml(post.cover || '/images/events/2026/photos/img_9723.jpg')}">
           <p class="text-sm text-bc-cyan font-semibold mb-2">${escapeHtml(formatDate(post.date))}</p>
           <h2 class="text-2xl sm:text-3xl font-black mb-3">${escapeHtml(post.title || post.slug)}</h2>
           <p class="text-slate-300">${escapeHtml(post.excerpt || post.description || "")}</p>

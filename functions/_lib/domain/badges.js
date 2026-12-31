@@ -2,6 +2,8 @@ import { appendAuditEvent, buildAuditEvent } from "./audit.js";
 import { parseJsonObject, stringOrNull } from "./shared.js";
 
 export const DEFAULT_BADGES = Object.freeze({
+  "five-visits": { id:"bdg_five_visits",name:"Familiar Face",description:"Checked in at five distinct sessions.",badge_type:"attendance" },
+  "ten-visits": { id:"bdg_ten_visits",name:"Room Regular",description:"Checked in at ten distinct sessions.",badge_type:"attendance" },
   "first-attendance": { id: "bdg_first_attendance", name: "First Attendance", description: "Showed up to a Hack the Valley event.", badge_type: "attendance" },
   "repeat-attendee": { id: "bdg_repeat_attendee", name: "Repeat Attendee", description: "Came back for another Hack the Valley event.", badge_type: "attendance" },
   "three-time-attendee": { id: "bdg_three_time_attendee", name: "3x Attendee", description: "Attended three Hack the Valley sessions.", badge_type: "attendance" },

@@ -140,3 +140,5 @@ $('upload').addEventListener('submit', async event => {
   } catch (error) { status(error.message); }
 });
 init().catch(error => status(`${error.message} Sign in at /login/?next=/organizer to continue.`));
+
+window.setupDoor(api, () => ({slug:selected(),instance:instanceId()}));

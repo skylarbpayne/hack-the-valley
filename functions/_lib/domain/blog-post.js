@@ -74,7 +74,7 @@ export class BlogPost {
   // The public page for an admin post. File-based posts are their own static
   // pages under public/blog/.
   toPageHtml({ draft = false } = {}) {
-    return renderBlogPostPage({ title: this.title, description: this.description, date: this.date, bodyHtml: this.body(), draft });
+    return renderBlogPostPage({ slug:this.slug, title: this.title, description: this.description, date: this.date, bodyHtml: this.body(), draft });
   }
 
   // The card shown on the blog index.

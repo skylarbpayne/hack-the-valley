@@ -46,6 +46,15 @@
           <h2 class="text-2xl font-black">Basic info</h2>
           <span class="text-xs font-black uppercase tracking-[0.16em] text-bc-cyan">Editable</span>
         </div>
+        <fieldset id="portrait" disabled>
+          <legend>Public profile photo</legend>
+          <img hidden class="portrait" width="88" height="88" alt="Profile photo preview">
+          <label>Choose a photo (center cropped) for your profile and public builder listing.
+            <input type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <button type="submit" disabled>Publish photo</button><button type="button" hidden>Remove photo</button>
+          <span role="status"></span>
+        </fieldset>
+        <script type="module" src="/brand/portrait.js"></script>
         <form id="profile-edit-form" class="mt-4 space-y-3 rounded-2xl border border-slate-700 bg-slate-950/50 p-4">
           <label class="block"><span class="text-xs font-bold text-slate-300">First name</span><input name="first_name" autocomplete="given-name" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white"></label>
           <label class="block"><span class="text-xs font-bold text-slate-300">Last name</span><input name="last_name" autocomplete="family-name" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white"></label>

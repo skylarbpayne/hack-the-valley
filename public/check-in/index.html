@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check in · Hack the Valley</title><link rel="stylesheet" href="/brand/civic.css"><script src="/brand/theme.js"></script></head>
+<body><main style="max-width:32rem;margin:12vh auto;padding:1.5rem">
+<a href="/">Hack the Valley</a><h1>Event check-in</h1><p role="status" id="result">Checking your visit…</p>
+<a href="/me/">Profile and badges</a></main><script>
+async function scan() {
+  const token = location.hash.slice(1);
+  if (!/^[a-f0-9-]{36}$/.test(token)) return 'Scan the QR code at the door.';
+  const response = await fetch('/api/door',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+  if (response.status === 401) {
+    location.replace('/login/?next='+encodeURIComponent('/check-in/#'+token));
+    return 'Sign in to check in.';
+  }
+  const data = await response.json();
+  if (!response.ok) return data.error || 'Please ask the host for help.';
+  return (data.repeat ? 'Already checked in' : 'Checked in')+' for '+data.title+'. '+data.visits+' total visit'+(data.visits===1?'':'s')+'.';
+}
+scan().catch(()=> 'Could not confirm. Scan again or see the host.').then(text=>document.querySelector('#result').textContent=text);
+</script></body></html>

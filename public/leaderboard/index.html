@@ -126,6 +126,7 @@
             <div class="flex items-center gap-4 min-w-0 flex-1">
               <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border ${rankTone} text-2xl font-black">#${escapeHtml(entry.rank)}</div>
               <div class="min-w-0">
+                ${entry.photo_url ? '<img class="portrait" width="64" height="64" alt="" src="'+escapeHtml(entry.photo_url)+'">' : ''}
                 <h3 class="text-2xl sm:text-3xl font-black leading-tight truncate">${escapeHtml(entry.display_name || 'Community member')}</h3>
                 <p class="mt-1 text-sm text-slate-400">${escapeHtml(entry.badge_count || 0)} badge${entry.badge_count === 1 ? '' : 's'} · ${escapeHtml(entry.score || 0)} points</p>
               </div>
@@ -158,6 +159,11 @@
           for (const field of ['#' + entry.rank, entry.display_name, entry.score + ' pts']) {
             const cell = document.createElement('span');
             cell.textContent = field;
+            if (field === entry.display_name && entry.photo_url) {
+              const photo = new Image(28,28);
+              photo.alt=''; photo.className='portrait'; photo.src=entry.photo_url;
+              cell.prepend(photo);
+            }
             button.append(cell);
           }
           button.onclick = () => {

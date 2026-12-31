@@ -330,7 +330,11 @@
         </div>
         <div class="grid lg:grid-cols-[1fr_0.9fr] gap-5">
           <div>
-            <label class="block"><span class="text-sm font-semibold">Search attendee by name or email</span><input id="checkin-search" placeholder="Search name or email…" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
+            <script src="/brand/door.js"></script><button type="button" id="show-door" class="rounded-lg px-4 py-3 bg-bc-cyan text-bc-dark">Show check-in QR</button>
+<dialog id="door" aria-labelledby="door-title" style="background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:16px;text-align:center;max-width:94vw">
+<h2 id="door-title">Scan to check in</h2><p role="status"></p>
+<img hidden alt="Event check-in QR code" style="width:min(75vw,390px);height:auto;image-rendering:pixelated;margin:auto">
+<div>From 30 minutes before start until the event ends.</div><form method="dialog"><button>Close</button></form></dialog><label class="block"><span class="text-sm font-semibold">Search attendee by name or email</span><input id="checkin-search" placeholder="Search name or email…" class="mt-1 w-full rounded-lg bg-bc-dark border border-slate-600 px-4 py-3 text-white"></label>
             <div id="checkin-results" class="mt-4 space-y-2 text-sm text-slate-300"></div>
           </div>
           <form id="manual-checkin-form" class="bg-bc-dark border border-slate-700 rounded-xl p-4 space-y-3">
@@ -1781,6 +1785,7 @@
       loadCheckinCandidates().catch(() => {});
     }
 
+    window.setupDoor(api, () => ({slug:currentCheckinEvent?.slug,instance:currentCheckinInstanceId}));
     async function loadCheckinCandidates() {
       if (!currentCheckinEvent) return;
       const query = $("checkin-search").value.trim();

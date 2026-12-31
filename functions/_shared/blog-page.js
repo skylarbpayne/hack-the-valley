@@ -4,6 +4,7 @@
 // sync with public/blog/welcome-to-the-hack-the-valley-blog/index.html).
 // No database and no knowledge of how posts are stored.
 
+import { cover } from './covers.js';
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -19,13 +20,14 @@ export function formatPostDate(date) {
   return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
-export function renderBlogPostPage({ title, description = '', date = null, bodyHtml = '', draft = false } = {}) {
+export function renderBlogPostPage({ slug, title, description = '', date = null, bodyHtml = '', draft = false } = {}) {
   const safeTitle = escapeHtml(title || 'Hack the Valley blog');
   const safeDescription = escapeHtml(description || '');
   const dateLabel = escapeHtml(formatPostDate(date) || (draft ? 'Draft preview' : ''));
   return `<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
+  <meta property="og:image" content="${new URL(cover(slug),'https://hackthevalley.org').href}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${safeTitle} | Hack the Valley</title>
@@ -82,6 +84,7 @@ export function renderBlogPostPage({ title, description = '', date = null, bodyH
         <h1 class="text-4xl sm:text-5xl font-black leading-tight">${safeTitle}</h1>
       </header>
 
+      <img class="story-cover ${cover(slug).endsWith('.png')?'screen':''}" src="${cover(slug)}" alt="">
       <div class="post-body">
         ${bodyHtml}
       </div>

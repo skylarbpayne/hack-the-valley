@@ -24,7 +24,9 @@
     "wrangler": "^4.0.0"
   },
   "dependencies": {
+    "fast-png": "^6.4.0",
     "jose": "^6.2.18",
+    "qrcode-generator": "^2.0.4",
     "valibot": "^1.4.1"
   }
 }

@@ -42,9 +42,35 @@
         <h1>People in Bakersfield are building things. Come meet them.</h1>
         <p class="lede">Students and working engineers meet for Saturday Hack Hours, evening Demo Hours and our annual hackathon. Bring a project or come see what people are building.</p>
       </section>
+      <section id="updates" aria-labelledby="updates-title">
+        <div>
+          <h2 id="updates-title">Get event emails</h2>
+          <p>Hear when registration opens for the next meetup or hackathon.</p>
+        </div>
+        <form action="/api/subscribe" method="post" data-subscribe-form>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+          <input type="hidden" name="source" value="homepage">
+          <div class="join-row">
+            <input required type="email" name="email" autocomplete="email" aria-label="Email address" placeholder="you@example.com">
+            <button type="submit" class="action">Join the list</button>
+          </div>
+          <details>
+            <summary>Add name and interests (optional)</summary>
+              <label class="block">
+                <span class="block text-sm font-semibold text-slate-300 mb-2">Name <span class="text-slate-500 font-normal">optional</span></span>
+                <input type="text" name="name" autocomplete="name" placeholder="Your name" class="w-full rounded-lg border border-slate-700 bg-bc-dark px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none">
+              </label>
+              <label class="block">
+                <span class="block text-sm font-semibold text-slate-300 mb-2">What are you interested in? <span class="text-slate-500 font-normal">optional</span></span>
+                <textarea name="interest" rows="3" placeholder="Future hackathons, mentor nights, workshops, sponsoring, volunteering…" class="w-full rounded-lg border border-slate-700 bg-bc-dark px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none"></textarea>
+              </label>
+          </details>
+          <p data-subscribe-status aria-live="polite" class="text-sm"></p>
+        </form>
+      </section>
       <section class="notice" aria-label="Next gathering">
-        <div id="next-session"><strong>Join us at the next gathering</strong><p>Get a note when the next date is announced.</p></div>
-        <aside><a class="action" id="seat" href="#updates">Get community updates</a><a href="/events">All events &amp; schedule</a></aside>
+        <div id="next-session"><strong>Join us at the next gathering</strong><p>Explore past gatherings and upcoming dates.</p></div>
+        <aside><a class="action" id="seat" hidden href="#updates">Get community updates</a><a href="/events">All events &amp; schedule</a></aside>
       </section>
       <figure>
         <div class="rooms">
@@ -61,39 +87,6 @@
       <section class="strip"><h2>Field notes</h2><a href="/blog/project-spotlight-continuum/">Project spotlight: Continuum</a> · <a href="/blog/">Read all stories</a></section>
     </div>
     <script src="/brand/home.js" defer></script>
-
-    <section id="updates" class="py-20 bg-bc-navy">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-bc-dark border border-slate-700 rounded-3xl p-8 sm:p-10 shadow-2xl shadow-bc-cyan/10">
-          <div class="grid lg:grid-cols-[.95fr_1.05fr] gap-8 items-start">
-            <div>
-              <p class="text-bc-cyan uppercase tracking-widest text-sm font-bold mb-3">Join the community list</p>
-              <h2 class="text-4xl sm:text-5xl font-black mb-5">Hear about the next workshop, meetup, or hackathon.</h2>
-              <p class="text-lg text-slate-300">We will use this for occasional Hack the Valley updates: event announcements, recap links, student project highlights, and ways to help build the local tech community.</p>
-              <p class="mt-4 text-sm text-slate-400">No spam. No sequences. Just the useful stuff when there is something real to share.</p>
-            </div>
-            <form action="/api/subscribe" method="post" data-subscribe-form class="space-y-4 bg-slate-950/60 border border-slate-800 rounded-2xl p-5">
-              <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-              <input type="hidden" name="source" value="homepage">
-              <label class="block">
-                <span class="block text-sm font-semibold text-slate-300 mb-2">Email *</span>
-                <input required type="email" name="email" autocomplete="email" placeholder="you@example.com" class="w-full rounded-lg border border-slate-700 bg-bc-dark px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none">
-              </label>
-              <label class="block">
-                <span class="block text-sm font-semibold text-slate-300 mb-2">Name <span class="text-slate-500 font-normal">optional</span></span>
-                <input type="text" name="name" autocomplete="name" placeholder="Your name" class="w-full rounded-lg border border-slate-700 bg-bc-dark px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none">
-              </label>
-              <label class="block">
-                <span class="block text-sm font-semibold text-slate-300 mb-2">What are you interested in? <span class="text-slate-500 font-normal">optional</span></span>
-                <textarea name="interest" rows="3" placeholder="Future hackathons, mentor nights, workshops, sponsoring, volunteering…" class="w-full rounded-lg border border-slate-700 bg-bc-dark px-4 py-3 text-white placeholder:text-slate-500 focus:border-bc-cyan focus:outline-none"></textarea>
-              </label>
-              <button type="submit" class="w-full bg-bc-cyan text-bc-dark px-6 py-3 rounded-lg font-bold hover:bg-cyan-400 transition disabled:cursor-not-allowed disabled:opacity-70">Join the list</button>
-              <p data-subscribe-status class="text-sm text-slate-400" aria-live="polite">We will add you to the Hack the Valley updates list.</p>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section id="about" class="py-20 bg-bc-dark">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -17,11 +17,18 @@
         </svg>
         <span>Hack the Valley<small>Bakersfield · Kern County</small></span>
       </a>
-      <button type="button" class="civic-mode"></button>
+      <button type="button" class="civic-mode" role="switch" aria-label="Dark mode" aria-checked="false">
+        <span aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+            <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+          </svg>
+        </span>
+      </button>
     </div>`;
     const toggle = bar.querySelector('button');
     function refresh() {
-      toggle.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+      toggle.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
     }
     refresh();
     toggle.onclick = () => {

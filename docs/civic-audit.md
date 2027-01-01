@@ -73,3 +73,8 @@ Local Chromium at 320, 390 and 1150 px: event selector, check-in spacing (20px),
 
 ## File pickers
 Chromium: /me/projects/ at 390 and 1280 px, light/dark, keyboard and multiple selection. Six actual picker snippets mounted together at 320 px for long-name wrapping and reset checks. Admin workflows and phone camera not tested end to end.
+
+### Homepage community and stories
+Local Chromium, public feed snapshots: 320/1280 light and 390 dark; checked badge wrapping, initials, fixture image loading, keyboard order and section overflow at 200% text. No real profile photos in current top five; portrait framing not verified across people.
+
+Next gathering: local Chromium open/empty fixtures, 320–1280px, dark/light, reduced motion, Enter focuses helper heading, 200% text overflow checked. No form submission.

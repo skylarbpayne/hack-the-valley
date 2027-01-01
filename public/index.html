@@ -70,7 +70,11 @@
       </section>
       <section class="notice" aria-label="Next gathering">
         <div id="next-session"><strong>Join us at the next gathering</strong><p>Explore past gatherings and upcoming dates.</p></div>
-        <aside><a class="action" id="seat" hidden href="#updates">Get community updates</a><a href="/events">All events &amp; schedule</a></aside>
+        <aside class="gather-actions">
+          <a class="action" id="seat" hidden href="#updates">Get community updates</a>
+          <button type="button" id="offer-help">Offer to help</button>
+          <a href="/events">All events &amp; schedule</a>
+        </aside>
       </section>
       <figure>
         <div class="rooms">
@@ -82,9 +86,16 @@
       </figure>
       <section class="strip"><h2>From the build log</h2><div class="builds" id="builds"></div>
         <a href="/projects/">Explore projects</a> · <a href="/me/projects/">Open your profile and projects</a></section>
-      <section class="strip"><h2>Community regulars</h2><p id="regulars"></p>
-        <a href="/leaderboard/">View leaderboard</a> · <a href="#help">Offer to help</a></section>
-      <section class="strip"><h2>Field notes</h2><a href="/blog/project-spotlight-continuum/">Project spotlight: Continuum</a> · <a href="/blog/">Read all stories</a></section>
+      <div id="community-stories">
+        <section class="strip">
+          <div class="preview-head"><h2>Community regulars</h2><a href="/leaderboard/">View leaderboard</a></div>
+          <ul id="regulars" role="list"></ul>
+        </section>
+        <section class="strip">
+          <div class="preview-head"><h2>Field notes</h2><a href="/blog/">Read all stories</a></div>
+          <div id="field-notes"><a href="/blog/project-spotlight-continuum/">Project spotlight: Continuum</a></div>
+        </section>
+      </div>
     </div>
     <script src="/brand/home.js" defer></script>
 
@@ -167,7 +178,7 @@
           <form id="helper-interest-form" class="bg-bc-navy border border-slate-700 rounded-3xl p-6 sm:p-8 space-y-4 shadow-2xl shadow-bc-cyan/10">
             <input type="hidden" name="source" value="homepage-help-section">
             <div>
-              <h3 class="text-2xl font-black">Tell us how you want to help</h3>
+              <h3 id="help-title" tabindex="-1" class="text-2xl font-black">Tell us how you want to help</h3>
               <p class="text-sm text-slate-400 mt-1">If you are logged in, we will attach your Hack the Valley account when available.</p>
             </div>
             <div class="grid sm:grid-cols-2 gap-4">

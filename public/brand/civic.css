@@ -195,7 +195,6 @@ body .civic-wrap button.civic-mode {
 #portrait button:disabled{background:var(--paper);color:var(--muted);cursor:default}
 body img.portrait{border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:.45rem;aspect-ratio:1}
 #portrait [hidden],#door [hidden]{display:none!important}
-#regulars{display:flex;flex-wrap:wrap;gap:1rem}
 body img.story-cover{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:10px;margin:1rem 0 1.5rem;background:var(--paper)}
 body img.story-cover.screen{object-fit:contain}
 
@@ -251,3 +250,46 @@ body .file-action:focus-within{outline:3px solid var(--civic);outline-offset:3px
 body .file-action:has(:disabled){opacity:.6;cursor:default}
 body .civic-files .file-names{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere;font:400 .9rem/1.5 var(--font-sans);text-transform:none;letter-spacing:normal;color:var(--ink-2)}
 body .file-names:empty{display:none}
+
+/* Homepage: public builders and the latest stories */
+.preview-head {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.75rem 1rem;
+}
+.preview-head {justify-content:space-between;margin-bottom:1.3rem}
+.strip .preview-head h2 {margin:0}
+#community-stories {overflow-wrap:anywhere}
+#community-stories .strip {padding-bottom:0}
+#community-stories a {font-size:.92rem}
+#community-stories a:focus-visible {outline:2px solid var(--civic);outline-offset:4px}
+#regulars {list-style:none;margin:0;padding:0}
+#regulars:not(:empty) {margin-bottom:1rem}
+#regulars li {display:grid;align-items:center;grid-template-columns:2.75rem minmax(7rem,16%) 1fr;gap:.5rem 1rem;padding:.8rem 0;border-bottom:1px solid var(--rule)}
+.builder-face {display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--civic-wash);color:var(--civic);font-weight:700;overflow:hidden}
+.builder-face img {width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.builder-pins {display:flex;flex-wrap:wrap;gap:.4rem}
+.builder-pins span {display:flex;align-items:center;gap:.35rem;padding:.22rem .55rem;border-radius:6px;background:var(--civic-wash);color:var(--civic);font-size:.8rem;font-weight:600}
+.builder-pins .attendance {background:var(--sage-wash);color:var(--sage)}
+.builder-pins img {flex:none;width:1.15rem;height:1.15rem}
+.note-date {display:block;font:500 .72rem/1.55 var(--font-mono);letter-spacing:.045em;text-transform:uppercase;color:var(--muted)}
+#field-notes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35rem}
+#field-notes img {width:100%;aspect-ratio:1.75;object-fit:cover;border-radius:8px;border:1px solid var(--rule);margin-bottom:.9rem}
+#field-notes h3 {font:700 1.32rem/1.14 var(--font-serif);letter-spacing:-.02em;color:var(--ink);margin:.45rem 0}
+#field-notes a:is(:hover,:focus-visible) h3 {color:var(--civic);text-decoration:underline}
+@media(max-width:760px){
+  #field-notes {grid-template-columns:1fr}
+  #field-notes a:not(:first-child) {display:grid;grid-template-columns:32% 1fr;gap:.25rem .8rem;align-content:start;border-top:1px solid var(--rule);padding-top:1rem}
+  #field-notes a:not(:first-child) img {grid-row:span 2;aspect-ratio:1.15;margin:0}
+  #field-notes a:not(:first-child) h3 {font-size:1.1rem;margin:0}
+  #regulars li {grid-template-columns:2.75rem 1fr;gap:.45rem .8rem}
+  .builder-pins {grid-column:1/-1}
+}
+
+.notice .gather-actions {grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+.gather-actions > a:last-child,.gather-actions #seat[hidden] + button {grid-column:1/-1}
+.gather-actions > a:last-child {font-size:.875rem;font-weight:600}
+#offer-help,#seat:not([hidden]) {display:grid;place-items:center;min-height:44px;min-width:0;padding:.55rem .9rem}
+#offer-help {background:var(--surface);border:1px solid var(--civic);color:var(--civic);border-radius:var(--radius-sm);font:600 .91rem/1.45 var(--font-sans);cursor:pointer}
+#offer-help:hover {background:var(--civic-wash)}
+#offer-help:focus-visible {outline:2px solid var(--civic);outline-offset:3px}
+#help-title {scroll-margin-top:7rem}
+@media(max-width:36rem){.notice .gather-actions {grid-template-columns:1fr}}

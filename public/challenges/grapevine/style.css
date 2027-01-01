@@ -36,3 +36,4 @@
 #dispatch input[type=checkbox]{width:1.25rem;flex:none;height:1.25rem}
 #dispatch [hidden]{display:none}
 #dispatch :is(#entry,#open,#preview){scroll-margin-top:13rem}
+#dispatch #brief a[download]{text-decoration:underline;text-underline-offset:.18em;font-weight:700;color:var(--civic)}

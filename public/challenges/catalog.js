@@ -5,7 +5,7 @@ export const path=m=>'/challenges/'+m.replace('-','/')+'/';
 export const date=m=>new Date(m+'-01T12:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'America/Los_Angeles'});
 export function detail(e){
   return '<article><h3>'+esc(e.title)+'</h3><p>'+esc(e.pitch)+'</p><img class="cover" alt="Project cover" src="/api/challenges?cover='+e.cover+'"><p><strong>Built with:</strong> '+esc(e.tools)+'</p>'+
-    ['Decision','Measured result','Trade-off'].map((label,i)=>'<h3>'+label+'</h3><p>'+esc([e.summary,e.outcome,e.tradeoff][i])+'</p>').join('')+
+    ['Approach','Result','Reasoning'].map((label,i)=>'<h3>'+label+'</h3><p>'+esc([e.summary,e.outcome,e.tradeoff][i])+'</p>').join('')+
     '<p><a href="'+esc(e.url)+'" rel="noopener noreferrer nofollow" target="_blank">Open project (external)</a></p></article>';
 }
 export async function catalog(){

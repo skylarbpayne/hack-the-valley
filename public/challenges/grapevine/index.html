@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Grapevine Is Closed | HTV January Challenge</title>
+  <title>The Recall | HTV January Challenge</title>
   <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
@@ -36,27 +36,30 @@
 
 
 <main class="sheet" id="dispatch">
-  <div id="brief"><p class="stamp">Monthly challenge 01 · Kern County logistics</p>
-  <h1>The Grapevine Is Closed</h1>
-  <p class="lede">It’s 6 AM. Snow has closed I-5 south of Bakersfield. You can send up to six of your 25 trucks around the closure. The rest must wait.</p>
-  <p><strong>Build a spreadsheet, script or app that picks which trucks to reroute to deliver the most cargo by dollar value, on time and unspoiled.</strong></p>
-  <div class="row"><a class="action" href="/challenges/grapevine/fleet.csv" download>Download fleet CSV</a><span id="deadline">Due Jan 31, 2027 · 11:59 PM Pacific</span></div>
-  <h2>What your tool must show</h2>
-  <p><strong>1. Compare both routes.</strong> Import all 25 rows. For each truck, calculate when it would arrive if it waited and if it took the detour. Include any fuel stop.</p>
-  <p><strong>2. Pick up to six trucks.</strong> Show each truck’s ID, chosen route, arrival time and dollar value delivered. A late or spoiled load counts as $0. Count every other load at full value.</p>
-  <p><strong>3. Show the difference.</strong> If everyone waits, 12 loads worth $1,268,000 qualify. Show your total and how many dollars you gained or lost. Explain why one truck got a slot over another.</p>
-  <details><summary>How to calculate arrival times and score each load</summary>
-  <p>Use minutes after 6 AM for every time, including the cold limit. All trucks start now and head to the same Los Angeles depot. This is a fictional exercise.</p>
-  <ul><li><strong>Reach the fork.</strong> Start with minutes_to_branch and subtract 6 gallons from fuel_gallons. Waiting burns no fuel.</li>
-  <li><strong>Check fuel for each route separately.</strong> If the remaining fuel is less than the route needs, add 40 gallons and 30 minutes at the fork. That stop can happen while I-5 is closed.</li>
-  <li><strong>Wait:</strong> you need 16 gallons. Leave at minute 240 (10 AM) or when ready, whichever is later. Add 110 minutes.</li>
-  <li><strong>Detour:</strong> you need 32 gallons. Leave as soon as ready. Add 200 minutes.</li>
-  <li><strong>Score:</strong> count value_usd if arrival is at or before deadline_minutes_after_0600 and at or before cold_minutes_remaining. A blank cold limit means only the deadline applies.</li></ul></details>
-  <details><summary>Worked example: why detour HTV-06?</summary>
-  <p>HTV-06 carries $72,000 in berries. It reaches the fork at minute 30 with 71 gallons left. Neither route needs a fuel stop.</p>
-  <p><strong>Wait:</strong> 240 + 110 = 350 (11:50 AM). The berries spoil after minute 285 and the delivery deadline is minute 330. Score: $0.</p>
-  <p><strong>Detour:</strong> 30 + 200 = 230 (9:50 AM). Both limits are met. Score: $72,000.</p>
-  <p>With only HTV-06 rerouted, your tool should show $1,340,000. Now try the other five slots. Hint: check whether a detour actually changes the score before assigning it.</p></details>
+  <div id="brief"><p class="stamp">Monthly challenge 01 · Kern County food safety</p>
+  <h1>The Recall</h1>
+  <p class="lede">A Bakersfield packer just learned that carrot batch <strong>KERN-1042</strong> may be contaminated. Before the first call to a grocery store, you need to know exactly what to pull.</p>
+  <p><strong>Build a tool that takes any harvest batch ID and produces a recall report.</strong> A spreadsheet, script or app works. Use the fictional records below. No account or API needed to start.</p>
+  <div class="row"><a class="action" href="#data">Get the three CSVs</a><span id="deadline">Due Jan 31, 2027 · 11:59 PM Pacific</span></div>
+  <h2 id="data" style="scroll-margin-top:12rem">Start with one batch</h2>
+  <p>Download each file. If you’re using a spreadsheet, import each into a separate tab.</p>
+  <ul>
+    <li><a href="/challenges/recall/harvests.csv" download>harvests.csv</a> — Find the batch ID and its farm.</li>
+    <li><a href="/challenges/recall/packaging.csv" download>packaging.csv</a> — Filter by batch_id. Keep every matching lot_id and product.</li>
+    <li><a href="/challenges/recall/shipments.csv" download>shipments.csv</a> — Find every shipment of those lots. Add up the cases by store and product.</li>
+  </ul>
+  <p><strong>Try it by hand:</strong> KERN-1042 went into lot L11. East Market got 120 cases of baby carrots in S02 and 80 in S03. Tell them to pull 200. Their 75 cases from L10 stay on the shelf.</p>
+  <h2>What your report must show</h2>
+  <p><strong>1. Who to call.</strong> Show the batch, farm and one line per affected store and product with cases to pull. Include the lot and shipment IDs so someone can check each line.</p>
+  <p><strong>2. How much to pull.</strong> Count distinct stores, distinct product names and total cases. Count each shipment once. If a lot mixes batches, include the entire lot, but don’t follow the other batch into unrelated lots.</p>
+  <p><strong>3. What if nothing shipped?</strong> Distinguish a known batch with no shipments from an unknown ID. Changing the input must update the report without editing formulas or code.</p>
+  <details><summary>Check your answers before submitting</summary>
+  <ul><li><strong>KERN-1042:</strong> Buttonwillow Acres · 7 stores · 3 products · 1,420 cases. Include L11, L12 and L13, not L14.</li>
+  <li><strong>KERN-1043:</strong> Shafter Fields · 4 stores · 2 products · 480 cases. L13 contributes 420 and L14 adds 60.</li>
+  <li><strong>KERN-1045:</strong> Arvin Acres · no shipments · 0 stores, products or cases.</li>
+  <li><strong>KERN-9999:</strong> Unknown batch. Ask the user to check the ID.</li></ul></details>
+  <p>All four checks should pass. No leaderboard. Optional extras: export a call sheet or generate a notice for each store.</p>
+  <p>In your entry, explain how you traced the records, give the KERN-1042 totals and explain why L13 counts but L14 doesn’t.</p>
   <h2>How to enter</h2>
   <p><strong>Join.</strong> Sign in below. Choose Build solo, Start a team or Find a team. Up to four people can work together online or at Hack Hours.</p>
   <p><strong>Share your tool.</strong> The team lead selects a project they own or creates one in the Build Log. Add a one-sentence pitch, tools used, a screenshot and an HTTPS link. Test the link in a signed-out window. For code, include run instructions. A screenshot alone doesn’t count.</p>

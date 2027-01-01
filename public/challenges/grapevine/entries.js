@@ -10,10 +10,10 @@ export function editor(t,projects){
  '<fieldset><legend>2. Show the build</legend><label>HTTPS link to a demo, repository, spreadsheet or shared file<input type="url" pattern="https://.+" required name="url" maxlength="500" value="'+esc(e.url)+'"></label>'+
  '<input type="file" id="picture" hidden accept="image/png,image/jpeg,image/webp"><button type="button" id="pick">Choose cover image</button> <small>PNG, JPEG or WebP · up to 8 MB</small>'+
  '<img id="photo" class="cover" alt="Cover preview" '+(e.cover?'src="/api/challenges?cover='+e.cover+'"':'hidden')+'></fieldset>'+
- '<fieldset><legend>3. Explain your decision</legend>'+(month==='2027-01'?
- text('summary','Which truck IDs took the detour? Explain your selection rule and how you handled refueling.',700)+
- text('outcome','How many loads qualified? Give their total value and the dollar difference from $1,268,000.',400)+
- text('tradeoff','Name one truck you sent and one you held back. What would swapping them cost or save?',400):
+ '<fieldset><legend>3. Explain your solution</legend>'+(month==='2027-01'?
+ text('summary','How does your tool trace a batch through all three files? How can we run it?',700)+
+ text('outcome','For KERN-1042, how many distinct stores, products and total cases did you find?',400)+
+ text('tradeoff','Why does KERN-1042 include L13 but not L14? How did you check that?',400):
  text('summary','What did you decide using the data and constraints?',700)+text('outcome','What changed? Compare a number against an alternative.',400)+text('tradeoff','What did you give up?',400))+'</fieldset>'+
  '<fieldset><legend>4. Review and submit</legend><p>One entry for '+esc(t.roster.join(', '))+'. Submitting locks the roster. A revision replaces your entry and resets approval and sharing permissions. No customer or employer data.</p>'+
  '<p id="saved" role="status">'+(t.draft?'Draft saved':'Drafts save automatically.')+'</p><div class="choices"><button type="button" id="save">Save draft</button><button type="submit">Preview entry</button></div>'+

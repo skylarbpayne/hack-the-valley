@@ -8,6 +8,14 @@
   <link rel="stylesheet" href="/brand/layout.css">
   <style>
     body { font-family: "Inter", sans-serif; }
+    .event-actions > a.text-lg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 700 1.125rem/1.75rem var(--font-sans);
+      padding: 1rem 2rem;
+    }
+    .event-actions > a.bg-bc-cyan { border: 2px solid transparent; }
     .gradient-text {color:var(--ink)}
     .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
     .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
@@ -41,7 +49,7 @@
           <p class="uppercase tracking-[0.35em] text-sm text-bc-cyan font-bold mb-5">May 30, 2026 • CSUB Student Union MPR</p>
           <h1 class="text-5xl sm:text-6xl lg:text-7xl font-black leading-tight mb-6">Hack the Valley 2026</h1>
           <p class="text-lg sm:text-2xl text-slate-300 mb-8 max-w-3xl">Students shipped practical AI, education, and social-impact projects in one day — and proved Bakersfield has more builders than most people think.</p>
-          <div class="flex flex-col sm:flex-row gap-4">
+          <div class="event-actions flex flex-col sm:flex-row gap-4">
             <a href="#projects" class="bg-bc-cyan text-bc-dark px-8 py-4 rounded-lg text-lg font-bold hover:bg-cyan-400 transition text-center">See projects</a>
             <a href="/me/projects/?event=hack-the-valley-2026&eventName=Hack%20the%20Valley%202026" class="border-2 border-bc-orange text-bc-orange px-8 py-4 rounded-lg text-lg font-bold hover:bg-bc-orange/10 transition text-center">Submit a project for this event</a>
             <a href="https://forms.gle/CpechvKU24cPVAj38" target="_blank" rel="noopener noreferrer" class="border-2 border-bc-cyan text-bc-cyan px-8 py-4 rounded-lg text-lg font-bold hover:bg-bc-cyan/10 transition text-center">Give feedback</a>

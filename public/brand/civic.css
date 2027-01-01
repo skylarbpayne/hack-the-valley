@@ -222,3 +222,32 @@ body img.story-cover.screen{object-fit:contain}
 .visit-earned strong{font-size:1.12rem;color:var(--ink)}
 .visit-action,.visit-action:hover{display:block;padding:.78rem 1rem;background:var(--action);color:var(--on-action);font-weight:600;border-radius:8px;text-decoration:none;margin-top:1.25rem}
 .visit [hidden]{display:none}
+
+body .submit-shot,#share-photo button{display:inline-flex;align-items:center;min-height:44px;font:600 .94rem/1.4 var(--font-sans);padding:.6rem 1rem;color:var(--civic);background:var(--surface);border:1px solid var(--rule-strong);border-radius:8px;cursor:pointer}
+body .submit-shot{margin-top:1rem}
+#share-photo{width:min(92vw,30rem);background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:16px;padding:1.4rem}
+#share-photo::backdrop{background:rgb(0 0 0 / .5)}
+#share-photo h2{margin:0}
+#share-photo img{display:block;max-height:32vh;max-width:100%;margin:auto}
+#share-photo [hidden]{display:none!important}
+#share-photo .send-event{background:var(--action);color:var(--on-action);border-color:var(--action)}
+#share-photo .cancel-event{border-color:transparent;color:var(--muted)}
+#share-date{color:var(--civic);font-weight:600}
+#share-photo p{margin:.85rem 0;line-height:1.5}
+#share-photo #share-date{margin-top:.45rem}
+#share-photo p:empty{display:none}
+#share-photo .photo-actions{gap:.5rem}
+#share-photo button{padding:.6rem .75rem}
+
+/* Keep the native file input as the actual focus and click target. */
+body .civic-files{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin:.65rem 0;max-width:100%;min-width:0}
+body .civic-files .file-action{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;max-width:100%;padding:.62rem 1rem;border:1px solid var(--rule-strong);border-radius:var(--radius-lg);background:var(--surface);color:var(--civic);font:600 .94rem/1.4 var(--font-sans);cursor:pointer}
+body .file-action::before{content:"";width:18px;height:18px;flex:none;background:currentColor;mask:url('/brand/attachment.svg') center/contain no-repeat}
+body .civic-files .file-action>span{color:inherit;font:inherit;letter-spacing:normal;text-transform:none}
+body .civic-files .file-action input[type=file]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+body .file-action input::file-selector-button{cursor:pointer}
+body .file-action:hover{background:var(--civic-wash);border-color:var(--civic)}
+body .file-action:focus-within{outline:3px solid var(--civic);outline-offset:3px}
+body .file-action:has(:disabled){opacity:.6;cursor:default}
+body .civic-files .file-names{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere;font:400 .9rem/1.5 var(--font-sans);text-transform:none;letter-spacing:normal;color:var(--ink-2)}
+body .file-names:empty{display:none}

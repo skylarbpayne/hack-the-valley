@@ -57,3 +57,15 @@
     document.body.prepend(bar);
   });
 })();
+
+// Delegation covers project cards and CRM forms rendered after page load.
+function showSelection(input) {
+  const names = input.closest('.civic-files')?.querySelector('.file-names');
+  if (names) names.textContent = Array.from(input.files, file => file.name).join(' · ');
+}
+document.addEventListener('input', event => {
+  if (event.target.matches('.civic-files input[type=file]')) showSelection(event.target);
+});
+document.addEventListener('reset', event => {
+  queueMicrotask(() => event.target.querySelectorAll('.civic-files input[type=file]').forEach(showSelection));
+});

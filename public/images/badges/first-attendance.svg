@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#EAF4F0" stroke="#25644C" stroke-width="2"/><text x="24" y="31" font-family="sans-serif" text-anchor="middle" font-weight="bold" font-size="20" fill="#25644C">1</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">First Attendance</title>
+<defs><linearGradient id="rim" x2="0.6" y2="1"><stop stop-color="#FFEAB6"/><stop offset=".43" stop-color="#BA8640"/><stop offset=".67" stop-color="#FFE7A1"/><stop offset="1" stop-color="#BE883D"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<circle cx="64" cy="64" r="59" fill="url(#rim)" stroke="#142D3D" stroke-width="4"/>
+<circle cx="64" cy="64" r="59" transform="translate(7.68 7.68) scale(.88)" fill="#25644C" stroke="#142D3D" stroke-width="3"/>
+<g fill="#FFF7DF"><path d="M22 84 38 69 56 90 64 85 74 91 92 72 106 84Q65 141 22 84" fill="#123F3B"/>
+<path d="M29 92 Q48 80 71 96L84 102Q54 118 29 92" fill="#89C6A8"/>
+<path d="M43 104Q65 83 99 89" fill="none" stroke="#F7D384" stroke-width="5"/>
+<path d="M49 42 65 31V75M50 75H80" fill="none" stroke="#FFF7DF" stroke-width="11"/>
+</g>
+</g></svg>

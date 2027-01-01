@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Helped or Mentored</title>
+<defs><linearGradient id="rim" x2="0.6" y2="1"><stop stop-color="#FFEAB6"/><stop offset=".43" stop-color="#BA8640"/><stop offset=".67" stop-color="#FFE7A1"/><stop offset="1" stop-color="#BE883D"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="7" y="7" width="114" height="114" rx="26" fill="url(#rim)" stroke="#142D3D" stroke-width="4"/>
+<rect x="7" y="7" width="114" height="114" rx="26" transform="translate(7.68 7.68) scale(.88)" fill="#284E86" stroke="#142D3D" stroke-width="3"/>
+<g fill="#FFF7DF"><path d="M24 32H83V73H50L31 88V73H24Z"/><path d="M54 55H104V95H95V108L77 95H54Z" fill="#F7D384" stroke="#284E86" stroke-width="6"/><path d="M68 75 76 82 91 67" fill="none" stroke="#1B365D" stroke-width="6"/></g>
+</g></svg>

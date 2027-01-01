@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
-  <title id="title">PRIZE WIN badge</title>
-  <desc id="desc">Hack the Valley badge logo for PRIZE WIN.</desc>
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
-    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <rect width="128" height="128" rx="28" fill="#020617"/>
-  <circle cx="104" cy="24" r="32" fill="url(#g)" opacity=".28"/>
-  <circle cx="24" cy="108" r="42" fill="#22d3ee" opacity=".16"/>
-  <path d="M35 27h58l-6 65H41L35 27zm12-12h34v16H47V15z" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
-  <text x="64" y="68" text-anchor="middle" font-size="24" font-family="Inter, Arial, sans-serif" font-weight="900" fill="#f8fafc">🏆</text>
-  <text x="64" y="103" text-anchor="middle" font-size="12" font-family="Inter, Arial, sans-serif" font-weight="900" letter-spacing="1.4" fill="#e2e8f0">PRIZE</text>
-  <text x="64" y="117" text-anchor="middle" font-size="10" font-family="Inter, Arial, sans-serif" font-weight="800" letter-spacing="1.2" fill="#67e8f9">WIN</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">HTV 2026 Prize Winner</title>
+<defs><linearGradient id="rim" x2="0.6" y2="1"><stop stop-color="#FFEAB6"/><stop offset=".43" stop-color="#BA8640"/><stop offset=".67" stop-color="#FFE7A1"/><stop offset="1" stop-color="#BE883D"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path d="M64 3 117 33V95L64 125 11 95V33Z" fill="url(#rim)" stroke="#142D3D" stroke-width="4"/>
+<path d="M64 3 117 33V95L64 125 11 95V33Z" transform="translate(7.68 7.68) scale(.88)" fill="#1B365D" stroke="#142D3D" stroke-width="3"/>
+<g fill="#FFF7DF"><path d="M64 20 70 33 84 35 74 45 76 58 64 51 52 58 54 45 44 35 58 33Z" fill="#F7D384"/><path d="M26 81 47 53 58 67 71 51 102 86 64 108Z" fill="#6C98E0"/>
+<path d="M30 83 47 60 59 77 71 59 98 86" stroke="#FFF7DF" stroke-width="7" fill="none"/>
+<path d="M46 93 83 88 64 102Z" fill="#F7D384"/></g>
+</g></svg>

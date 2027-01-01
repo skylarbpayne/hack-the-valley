@@ -17,7 +17,7 @@
       <h1>Checking you in…</h1>
       <p id="result"></p>
       <div class="visit-earned" hidden>
-        <img alt="" width="48" height="48">
+        <img alt="" width="72" height="72">
         <div><small>Badge earned</small><strong></strong></div>
       </div>
     </div>
@@ -47,7 +47,8 @@
       find('#event-name').textContent = data.title;
       find('h1').textContent = data.repeat ? 'Already checked in' : 'You’re checked in!';
       find('#result').textContent = data.visits === 1 ? 'Your first visit. Welcome!' : data.visits + ' visits to Hack the Valley';
-      if (data.badge) {
+      find('.visit-action').href = '/me/#badges';
+      if (data.badge && !data.repeat) {
         find('.visit-earned img').src = data.badge.icon_url;
         find('.visit-earned strong').textContent = data.badge.name;
         find('.visit-earned').hidden = false;

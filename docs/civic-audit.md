@@ -78,3 +78,9 @@ Chromium: /me/projects/ at 390 and 1280 px, light/dark, keyboard and multiple se
 Local Chromium, public feed snapshots: 320/1280 light and 390 dark; checked badge wrapping, initials, fixture image loading, keyboard order and section overflow at 200% text. No real profile photos in current top five; portrait framing not verified across people.
 
 Next gathering: local Chromium open/empty fixtures, 320–1280px, dark/light, reduced motion, Enter focuses helper heading, 200% text overflow checked. No form submission.
+
+### Passport pins
+Local Chromium asset sheet: 970px light and 390px dark, 96px and 20px samples. Keep text labels at small sizes: award silhouettes are deliberately related. Removed HTML masks on profile and leaderboard. Signed-in integration, zoom and real-device checks outstanding.
+
+### Achievement collection
+Local Chromium fixtures at 320/390/1280, light and dark: profile 0/1/2/3/4/5/10 visits, duplicate rows, keyboard disclosure, 200% text (badge section width), QR milestone and repeat suppression with reduced motion. Not a live scan, full auth, production data or physical device check. Scoring explanation changed, not score arithmetic.

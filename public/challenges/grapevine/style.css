@@ -24,3 +24,15 @@
 #dispatch #heading{scroll-margin-top:12rem}
 #feedback:not(:empty){background:var(--sage-wash);padding:.75rem}
 #dispatch :focus-visible{outline:3px solid var(--civic);outline-offset:3px}
+#dispatch .cover{width:100%;max-width:36rem;height:auto;margin:1rem 0}
+#dispatch .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.5rem}
+#dispatch .gallery img{aspect-ratio:16/9;object-fit:contain;background:var(--paper)}
+#dispatch .choices{align-items:center}
+#dispatch :is(#entry,fieldset){display:block;min-width:0}
+#dispatch #entry label,#dispatch #entry fieldset{margin-block:1rem}
+#dispatch legend{font-size:1.2rem;font-weight:700}
+#dispatch select{max-width:100%;background:var(--surface);color:var(--ink);padding:.7rem;border:1px solid var(--rule-strong);border-radius:5px}
+#dispatch #entry .consent{display:flex;align-items:start;gap:.75rem}
+#dispatch input[type=checkbox]{width:1.25rem;flex:none;height:1.25rem}
+#dispatch [hidden]{display:none}
+#dispatch :is(#entry,#open,#preview){scroll-margin-top:13rem}

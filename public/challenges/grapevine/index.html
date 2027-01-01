@@ -36,7 +36,7 @@
 
 
 <main class="sheet" id="dispatch">
-  <p class="stamp">Monthly challenge 01 · Kern County logistics</p>
+  <div id="brief"><p class="stamp">Monthly challenge 01 · Kern County logistics</p>
   <h1>The Grapevine Is Closed</h1>
   <p class="lede">It’s 6 AM. Snow has shut down I-5 south of Bakersfield. You have six detour slots. Which trucks do you send, and which do you ask to wait?</p>
   <dl><div><dt>Trucks</dt><dd>25</dd></div><div><dt>Cargo value</dt><dd>$2M</dd></div><div><dt>Urgent loads</dt><dd>12</dd></div><div><dt>Refrigerated</dt><dd>4</dd></div></dl>
@@ -47,6 +47,8 @@
   <ul><li>Wait for I-5: it reopens at minute 240. From the later of arrival or reopening, add 110 minutes and 16 gallons.</li><li>Detour: leave the branch immediately. Add 200 minutes and 32 gallons. Only six trucks can take this route.</li><li>Refueling at the branch adds 30 minutes and 40 gallons. Finish fueling before taking either route. No fuel used while waiting.</li><li>Deliver on or before the deadline. Loads due before 6 PM are urgent. A nonempty cold limit means the load loses its entire value after that minute, even if delivered on time.</li></ul>
   <p>Example: HTV-01 arrives at minute 30 with 16 gallons left. It can wait and deliver at minute 350, or refuel and detour to arrive at minute 260. Both miss its 180-minute deadline. Is the shortcut worth it?</p>
   <p>Submit one HTTPS link to a demo, repo or shared file and a short explanation. Make it accessible to reviewers. No customer or employer data. Solo or teams of up to four, fully remote or at Hack Hours.</p></details>
+  </div>
+  <div id="rules"></div>
   <section><div class="row"><h2 id="heading" tabindex="-1">Join the challenge</h2><button type="button" id="refresh">Refresh</button></div>
   <p id="feedback" role="status"></p><div id="workspace">Loading teams…</div></section>
 </main>

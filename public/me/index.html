@@ -363,5 +363,19 @@
     </div>
   </dialog>
   <script type="module" src="/brand/share-photo.js"></script>
-</body>
+<script type="module">
+const result=await fetch('/api/challenges?mine',{cache:'no-store'});
+if(result.ok){
+ const builds=(await result.json()).months.flatMap(m=>m.projects);
+ if(builds.length){
+  const section=document.createElement('section');
+  section.innerHTML='<h3>Published challenge entries</h3>';
+  for(const build of builds){
+   const a=document.createElement('a');a.href=build.public_url;a.textContent=build.title;
+   const line=document.createElement('p');line.append(a);section.append(line);
+  }
+  document.getElementById('project-summary-list').after(section);
+ }
+}
+</script></body>
 </html>

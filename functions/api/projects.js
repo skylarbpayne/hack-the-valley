@@ -1,3 +1,4 @@
+import {catalog} from './challenges.js';
 import {
   getDb,
   handleErrors,
@@ -22,6 +23,15 @@ export async function onRequestGet(context) {
       return jsonResponse({ ok: true, event_slug: eventSlug, project });
     }
     const projects = await listPublicProjects(db, { eventSlug });
+    if(context.request.headers.get('X-HTV-Include')==='challenges' && (!eventSlug || eventSlug.startsWith('challenge-'))){
+      const ids=new Set(projects.map(p=>p.id));
+      const extra=(await catalog(db)).flatMap(m=>m.projects).filter(p=>{
+        if(ids.has(p.id)||(eventSlug && p.event_slug!==eventSlug))return false;
+        ids.add(p.id);
+        return true;
+      });
+      projects.unshift(...extra);
+    }
     return jsonResponse({ ok: true, event_slug: eventSlug, projects, count: projects.length });
   });
 }

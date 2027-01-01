@@ -225,7 +225,7 @@
 
     async function loadProjects() {
       try {
-        const response = await fetch('/api/projects', { headers: { Accept: 'application/json' } });
+        const response = await fetch('/api/projects', { headers: { Accept: 'application/json', 'X-HTV-Include':'challenges' } });
         const data = await response.json();
         if (!response.ok || data.ok === false) throw new Error(data.error || 'Could not load projects.');
         allProjects = data.projects || [];

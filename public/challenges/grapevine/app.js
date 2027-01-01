@@ -1,3 +1,8 @@
+import {editor,status,reviewCard,bind} from './entries.js';
+import {catalog,path,month,date} from '../catalog.js';
+let projects=[];
+const base=path(month);
+const review=location.search==='?review'||location.pathname.includes('/review');
 const box=document.querySelector('#workspace'), heading=document.querySelector('#heading');
 const feedback=document.querySelector('#feedback'), refresh=document.querySelector('#refresh');
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -24,7 +29,7 @@ function lobby(data){
 
 function workspace(t,people,active){
   const controls=(a,label,k)=>btn(a,label,t.id,k);
-  const entry=t.entry?'<article><strong>Submitted · '+esc(new Date(t.entry.at).toLocaleString())+'</strong><p>'+esc(t.entry.summary)+'</p><p>'+esc(t.entry.url)+'</p></article>':'';
+  const entry=status(t);
   let html='<p>'+esc(t.brief)+'</p><p>'+t.roster.map((name,i)=>esc(name)+(i===0?' (lead)':'')).join(' · ')+'</p>'+entry;
   if(!active)return html;
   if(!t.solo){
@@ -40,40 +45,47 @@ function workspace(t,people,active){
       html+='</article>';
     }
   }
-  if(t.lead)html+='<article><h3>Your entry</h3><p>One entry for the whole roster. Submitting ends recruitment and locks the roster until you withdraw. Only your team and HTV reviewers can see the entry.</p>'+
-    form('submit',t.entry?'Update entry':'Submit project',field('url','Demo or repo (HTTPS)',500,t.entry?.url,'url')+'<label>Which decision changed and why?<textarea name="summary" required maxlength="400">'+esc(t.entry?.summary)+'</textarea></label>',t.id)+'</article>';
+  if(t.lead)html+=editor(t,projects);
   else html+='<p>Your lead submits one entry for the whole team.</p>';
   return html+(t.entry?t.lead?controls('withdraw','Withdraw submission'):'':controls('leave',t.solo?'Leave challenge':'Leave team'));
 }
 async function load(input){
-  if(busy)return;
+  if(busy){
+    if(input?.action==='draft')throw Error('Busy. Save again.');
+    return;
+  }
   busy=true;
   feedback.textContent='';
   try{
-    const review=location.search==='?review';
-    const r=await fetch('/api/grapevine'+(review?'?review':''),input?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...input,revision})}:{cache:'no-store'});
+
+    const r=await fetch('/api/grapevine?month='+month+(review?'&review':''),input?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...input,revision})}:{cache:'no-store'});
     if(r.status===401){
-      box.innerHTML='<a class="action" href="/login/?next=/challenges/grapevine/">Sign in to join or build solo</a>';
+      if(!document.querySelector('#rules a[href$="/teams/"]')&&!review)heading.textContent='Challenge closed';
+      box.innerHTML='<a class="action" href="/login/?next=' +encodeURIComponent(location.pathname)+'">Sign in to view your team or enter</a>';
       return;
     }
     const d=await r.json();
     if(!r.ok)throw Error(d.error||'Please refresh.');
+    revision=d.revision;
+    if(input?.action==='draft')return d;
     if(review){
       heading.textContent='Submitted entries · '+d.entries.length;
-      box.innerHTML=d.entries.map(e=>'<article><h3>'+esc(e.name)+'</h3><p>'+esc(e.roster.join(' · '))+'</p><p>'+esc(e.summary)+'</p><p>'+esc(e.url)+'</p></article>').join('');
+      box.innerHTML=d.entries.map(reviewCard).join('')||'No entries awaiting review.';
       return;
     }
-    revision=d.revision;
-    heading.textContent=d.mine?.name||'Join the challenge';
+    projects=d.projects;
+    heading.textContent=d.mine?.name||(d.active?'Join the challenge':'Challenge closed');
     box.innerHTML=(d.alias?'<p class="stamp">You are '+esc(d.alias)+'</p>':'')+
       (!d.active?'<p>This round is closed.</p>':'')+
       (d.mine?workspace(d.mine,d.people,d.active):d.active?lobby(d):'');
+    bind(projects,load);
+    if(!input && /\/(teams|submit)\/?$/.test(location.pathname)) (document.querySelector('#entry')||heading).scrollIntoView();
     if(input){
-      feedback.textContent=({request:'Request sent. Refresh to check the response.',list:'Listed for team invitations.',submit:'Entry saved.',note:'Note posted.'})[input.action]||'Saved.';
+      feedback.textContent=({request:'Request sent. Refresh to check the response.',list:'Listed for team invitations.',submit:'Submitted for review. Sharing is off by default.',note:'Note posted.'})[input.action]||'Saved.';
       heading.focus();
       heading.scrollIntoView({block:'center'});
     }
-  }catch(err){if(!input)box.replaceChildren();feedback.textContent=err.message;feedback.scrollIntoView({block:'center'});}
+  }catch(err){if(input?.action==='draft')throw err;if(!input)box.replaceChildren();feedback.textContent=err.message;feedback.scrollIntoView({block:'center'});}
   finally{busy=false;}
 }
 refresh.onclick=()=>load();
@@ -94,4 +106,17 @@ box.addEventListener('click',e=>{
   if(a==='toggle'&&b.textContent.startsWith('Close')&&!confirm('Close recruiting and clear all pending matches?'))return;
   load({...b.dataset});
 });
-load();
+
+async function init(){
+ const m=(await catalog()).find(x=>x.month===month);
+ if(!m)throw Error('Challenge not found.');
+ document.title=m.title+' | HTV Challenges';
+ if(month!=='2027-01'){
+   document.querySelector('#brief').innerHTML='<p class="stamp">'+date(month)+'</p><h1>'+esc(m.title)+'</h1><p>'+esc(m.brief)+'</p><a href="'+esc(m.dataset)+'">Download data</a>';
+ }
+ document.querySelector('#rules').innerHTML='<h2>What to submit</h2><p>'+esc(m.requirements)+'</p><p>Choose an existing project or create one. Include a pitch, cover, tools, and a working HTTPS link. A shared spreadsheet is fine. Your lead submits once for up to four people. Public sharing is optional.</p>'+
+ '<p>'+m.participants+' participants · '+m.teamCount+' entries started · '+(m.open?'Open until '+new Date(Date.parse(m.closes)-60000).toLocaleString('en-US',{timeZone:'America/Los_Angeles'})+' Pacific':'Closed')+'</p>'+
+ '<div class="choices"><a href="/challenges/">All challenges</a><a href="'+base+'submissions/">Published projects ('+m.projects.length+')</a>'+(m.open?'<a href="'+base+'teams/">Teams</a><a href="'+base+'submit/">Submit</a>':'')+'</div>';
+ await load();
+}
+init().catch(e=>box.textContent=e.message);

@@ -1,3 +1,4 @@
+import * as challenges from './functions/api/challenges.js';
 import * as grapevine from './functions/api/grapevine.js';
 import { runScheduledSponsorshipReminders } from './functions/_lib/domain/sponsorship-reminders.js';
 import { getAccessServiceUser } from './functions/_lib/access-service-user.js';
@@ -67,6 +68,7 @@ import { corsHeaders } from './functions/_shared/submissions.js';
 
 const API_ROUTES = {
   '/api/media': media,
+  '/api/challenges': challenges,
   '/api/grapevine': grapevine,
   '/api/leaderboard': leaderboard,
   '/api/leaderboard/': leaderboard,
@@ -575,6 +577,11 @@ export default {
       return Response.redirect(new URL('/me/projects/', url), 302);
     }
 
+    const challenge=url.pathname.match(/^\/challenges\/(\d{4})\/(\d{2})(?:\/(teams|submit|submissions|review)(?:\/([a-f0-9-]+))?)?\/?$/);
+    if(challenge){
+      const page=challenge[3]==='submissions' ? 'gallery' : 'grapevine';
+      return env.ASSETS.fetch(new URL('/challenges/'+page+'/',url));
+    }
     if (isEventPagePath(url.pathname)) {
       return renderEventPage(request, env);
     }

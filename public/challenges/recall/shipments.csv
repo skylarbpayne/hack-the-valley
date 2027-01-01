@@ -1,0 +1,18 @@
+shipment_id,lot_id,store,cases
+S01,L10,East Market,75
+S02,L11,East Market,120
+S03,L11,East Market,80
+S04,L11,River Grocer,200
+S05,L12,West Market,250
+S06,L12,Hill Foods,150
+S07,L12,Oak Market,200
+S08,L13,River Grocer,100
+S09,L13,Park Pantry,180
+S10,L13,Valley Foods,140
+S11,L14,Oak Market,60
+S12,L15,Park Pantry,45
+S13,L17,Hill Foods,35
+S14,L18,East Market,75
+S15,L19,Park Pantry,82
+S16,L20,West Market,93
+S17,L20,East Market,51

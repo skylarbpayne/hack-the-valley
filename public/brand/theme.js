@@ -46,6 +46,11 @@
       home.textContent = 'Home';
       if (location.pathname === '/') home.setAttribute('aria-current', 'page');
       links.prepend(home);
+      const challenges=document.createElement('a');
+      challenges.href='/challenges/';
+      challenges.textContent='Challenges';
+      if(location.pathname.startsWith('/challenges/')) challenges.setAttribute('aria-current','page');
+      (links.querySelector('[data-nav-link="events"]') || home).after(challenges);
       const community = links.querySelector('[data-nav-link="leaderboard"]');
       if (community) community.textContent = 'Community';
       links.insertAdjacentHTML('beforeend', '<a href="/me/projects/">Share a build</a>');

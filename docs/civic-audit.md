@@ -84,3 +84,15 @@ Local Chromium asset sheet: 970px light and 390px dark, 96px and 20px samples. K
 
 ### Achievement collection
 Local Chromium fixtures at 320/390/1280, light and dark: profile 0/1/2/3/4/5/10 visits, duplicate rows, keyboard disclosure, 200% text (badge section width), QR milestone and repeat suppression with reduced motion. Not a live scan, full auth, production data or physical device check. Scoring explanation changed, not score arithmetic.
+
+### January 2027 · Grapevine pilot
+Local Worker + D1 0040: / and /challenges/grapevine/ desktop light and mobile dark; CSV 25 rows. Local OTP accounts, keyboard start, solo and team submissions, request, invitation, member note isolation, roster readback, review via ?review (global admin; ordinary participant 403). Team page at 320/390/1280 and 200% root text, reduced motion. Chromium only; not production or physical devices.
+One pilot round per D1 document (1.5 MB safety cap), optimistic revision guard, manual refresh. No automatic judging, messaging, awards or gallery. Leads should check rosters before submission; withdraw before membership changes. Apply migration before release with explicit authorization.
+
+### January · Build Log and archive revision
+Migration 0041 after 0040. Local Chromium + D1: /challenges/, /challenges/2027/01/, submit, review, gallery and public permalink. Pilot admin review: /challenges/2027/01/review/. Verified saved cover decodes after reload, request changes, resubmit, unanimous opt-in, separate admin publish, Build Log and teammate profile links, and revoke (direct cover 404). Synthetic closed month retained its brief and gallery; current-revision join failed 403. 390 dark, desktop light, 320–1280 text-size overflow checks on team page. No physical device or production check. One round document per month, private drafts, immutable submission snapshot linked by project ID. External artifact contents can still change. No new theme. New rounds need a round row and metadata; no organizer editor yet.
+
+January brief: checked CSV baseline and HTV-06 example, keyboard details, solo form, 320/390/960 in Chromium including dark and 200% text.
+
+### January 2027 · The Recall
+Local Worker + D1 0042: / and /challenges/ title checks, /challenges/2027/01/ Chromium 960 light, 390 dark, 320 overflow, reduced motion, keyboard disclosure and 200% root text. All three browser downloads matched fixtures. Local OTP solo form inspected. No production or physical-device checks.

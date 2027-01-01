@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Recall | HTV January Challenge</title>
+  <link rel="stylesheet" href="/brand/layout.css">
+  <style>
+    body { font-family: "Inter", sans-serif; }
+    .gradient-text {color:var(--ink)}
+    .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
+  </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
+  <script src="/brand/media.js"></script>
+<link rel="stylesheet" href="/challenges/grapevine/style.css"></head>
+<body class="bg-bc-dark text-slate-100">
+  <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-800">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3" aria-label="Participant">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <a href="/" class="flex items-center gap-4 min-w-0">
+          <img src="/images/HackTheValleyLogo.PNG" alt="Hack the Valley logo" class="w-12 h-12 object-contain rounded-full">
+          <span class="font-bold text-lg sm:text-xl truncate">Hack the Valley</span>
+        </a>
+        <div data-participant-nav class="flex flex-wrap items-center gap-2 text-sm font-bold">
+          <a data-nav-link="events" href="/events" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Events</a>
+          <a data-nav-link="projects" href="/projects/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Projects</a>
+          <a data-nav-link="blog" href="/blog/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Blog</a>
+          <a data-nav-link="profile" href="/me/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Profile</a>
+          <a data-nav-link="leaderboard" href="/leaderboard/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Leaderboard</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+
+<main class="sheet" id="dispatch">
+  <div id="brief"><p class="stamp">Monthly challenge 01 · Kern County food safety</p>
+  <h1>The Recall</h1>
+  <p class="lede">A Bakersfield packer just learned that carrot batch <strong>KERN-1042</strong> may be contaminated. Before the first call to a grocery store, you need to know exactly what to pull.</p>
+  <p><strong>Build a tool that takes any harvest batch ID and produces a recall report.</strong> A spreadsheet, script or app works. Use the fictional records below. No account or API needed to start.</p>
+  <div class="row"><a class="action" href="#data">Get the three CSVs</a><span id="deadline">Due Jan 31, 2027 · 11:59 PM Pacific</span></div>
+  <h2 id="data" style="scroll-margin-top:12rem">Start with one batch</h2>
+  <p>Download each file. If you’re using a spreadsheet, import each into a separate tab.</p>
+  <ul>
+    <li><a href="/challenges/recall/harvests.csv" download>harvests.csv</a> — Find the batch ID and its farm.</li>
+    <li><a href="/challenges/recall/packaging.csv" download>packaging.csv</a> — Filter by batch_id. Keep every matching lot_id and product.</li>
+    <li><a href="/challenges/recall/shipments.csv" download>shipments.csv</a> — Find every shipment of those lots. Add up the cases by store and product.</li>
+  </ul>
+  <p><strong>Try it by hand:</strong> KERN-1042 went into lot L11. East Market got 120 cases of baby carrots in S02 and 80 in S03. Tell them to pull 200. Their 75 cases from L10 stay on the shelf.</p>
+  <h2>What your report must show</h2>
+  <p><strong>1. Who to call.</strong> Show the batch, farm and one line per affected store and product with cases to pull. Include the lot and shipment IDs so someone can check each line.</p>
+  <p><strong>2. How much to pull.</strong> Count distinct stores, distinct product names and total cases. Count each shipment once. If a lot mixes batches, include the entire lot, but don’t follow the other batch into unrelated lots.</p>
+  <p><strong>3. What if nothing shipped?</strong> Distinguish a known batch with no shipments from an unknown ID. Changing the input must update the report without editing formulas or code.</p>
+  <details><summary>Check your answers before submitting</summary>
+  <ul><li><strong>KERN-1042:</strong> Buttonwillow Acres · 7 stores · 3 products · 1,420 cases. Include L11, L12 and L13, not L14.</li>
+  <li><strong>KERN-1043:</strong> Shafter Fields · 4 stores · 2 products · 480 cases. L13 contributes 420 and L14 adds 60.</li>
+  <li><strong>KERN-1045:</strong> Arvin Acres · no shipments · 0 stores, products or cases.</li>
+  <li><strong>KERN-9999:</strong> Unknown batch. Ask the user to check the ID.</li></ul></details>
+  <p>All four checks should pass. No leaderboard. Optional extras: export a call sheet or generate a notice for each store.</p>
+  <p>In your entry, explain how you traced the records, give the KERN-1042 totals and explain why L13 counts but L14 doesn’t.</p>
+  <h2>How to enter</h2>
+  <p><strong>Join.</strong> Sign in below. Choose Build solo, Start a team or Find a team. Up to four people can work together online or at Hack Hours.</p>
+  <p><strong>Share your tool.</strong> The team lead selects a project they own or creates one in the Build Log. Add a one-sentence pitch, tools used, a screenshot and an HTTPS link. Test the link in a signed-out window. For code, include run instructions. A screenshot alone doesn’t count.</p>
+  <p><strong>Submit once per team.</strong> Answer the three questions, choose Preview entry, check the roster and select Submit for review. A saved draft isn’t submitted. Public sharing is optional.</p>
+  </div>
+  <div id="rules"></div>
+  <section><div class="row"><h2 id="heading" tabindex="-1">Join the challenge</h2><button type="button" id="refresh">Refresh</button></div>
+  <p id="feedback" role="status"></p><div id="workspace">Loading teams…</div></section>
+</main>
+<script src="/challenges/grapevine/window.js"></script>
+<script type="module" src="/challenges/grapevine/app.js"></script>
+</body></html>

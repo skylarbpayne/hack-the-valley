@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Shared a Demo</title>
+<defs><linearGradient id="rim" x2="0.6" y2="1"><stop stop-color="#FFEAB6"/><stop offset=".43" stop-color="#BA8640"/><stop offset=".67" stop-color="#FFE7A1"/><stop offset="1" stop-color="#BE883D"/></linearGradient></defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<rect x="7" y="7" width="114" height="114" rx="26" fill="url(#rim)" stroke="#142D3D" stroke-width="4"/>
+<rect x="7" y="7" width="114" height="114" rx="26" transform="translate(7.68 7.68) scale(.88)" fill="#284E86" stroke="#142D3D" stroke-width="3"/>
+<g fill="#FFF7DF"><rect x="26" y="30" width="76" height="56" rx="8" fill="none" stroke="#FFF7DF" stroke-width="8"/><path d="M55 41 81 58 55 75Z" fill="#F7D384"/><path d="M64 88V99M45 99H83" stroke="#FFF7DF" stroke-width="7"/></g>
+</g></svg>

@@ -90,7 +90,7 @@
       if (!badges.length) return '<span class="text-sm text-slate-500">No badges yet</span>';
       return badges.map((badge) => `
         <span class="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-xs font-bold text-slate-200" title="${escapeHtml(badge.description || badge.name)}">
-          <img src="${escapeHtml(badge.icon_url || `/images/badges/${badge.slug || 'community'}.svg`)}" alt="" class="h-5 w-5 rounded-full bg-slate-900" loading="lazy">
+          <img src="${escapeHtml(badge.icon_url || `/images/badges/${badge.slug || 'community'}.svg`)}" alt="" class="h-5 w-5" loading="lazy">
           ${escapeHtml(badge.name || badge.slug || 'Badge')}
         </span>
       `).join('');

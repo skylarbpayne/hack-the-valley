@@ -91,3 +91,5 @@ One pilot round per D1 document (1.5 MB safety cap), optimistic revision guard, 
 
 ### January · Build Log and archive revision
 Migration 0041 after 0040. Local Chromium + D1: /challenges/, /challenges/2027/01/, submit, review, gallery and public permalink. Pilot admin review: /challenges/2027/01/review/. Verified saved cover decodes after reload, request changes, resubmit, unanimous opt-in, separate admin publish, Build Log and teammate profile links, and revoke (direct cover 404). Synthetic closed month retained its brief and gallery; current-revision join failed 403. 390 dark, desktop light, 320–1280 text-size overflow checks on team page. No physical device or production check. One round document per month, private drafts, immutable submission snapshot linked by project ID. External artifact contents can still change. No new theme. New rounds need a round row and metadata; no organizer editor yet.
+
+January brief: checked CSV baseline and HTV-06 example, keyboard details, solo form, 320/390/960 in Chromium including dark and 200% text.

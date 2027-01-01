@@ -38,15 +38,29 @@
 <main class="sheet" id="dispatch">
   <div id="brief"><p class="stamp">Monthly challenge 01 · Kern County logistics</p>
   <h1>The Grapevine Is Closed</h1>
-  <p class="lede">It’s 6 AM. Snow has shut down I-5 south of Bakersfield. You have six detour slots. Which trucks do you send, and which do you ask to wait?</p>
-  <dl><div><dt>Trucks</dt><dd>25</dd></div><div><dt>Cargo value</dt><dd>$2M</dd></div><div><dt>Urgent loads</dt><dd>12</dd></div><div><dt>Refrigerated</dt><dd>4</dd></div></dl>
-  <p><strong>Build a tool a dispatcher can use.</strong> Try a spreadsheet that ranks the loads, a simulator or a customer delay tracker. Show one decision your tool changes and what it costs. Beginners welcome.</p>
+  <p class="lede">It’s 6 AM. Snow has closed I-5 south of Bakersfield. You can send up to six of your 25 trucks around the closure. The rest must wait.</p>
+  <p><strong>Build a spreadsheet, script or app that picks which trucks to reroute to deliver the most cargo by dollar value, on time and unspoiled.</strong></p>
   <div class="row"><a class="action" href="/challenges/grapevine/fleet.csv" download>Download fleet CSV</a><span id="deadline">Due Jan 31, 2027 · 11:59 PM Pacific</span></div>
-  <details><summary>Scenario rules &amp; data guide</summary>
-  <p>Fictional training data, not travel advice. All trucks leave now for one Los Angeles depot. Times are minutes from 6 AM. Each truck takes the listed minutes to reach a common branch point using 6 gallons.</p>
-  <ul><li>Wait for I-5: it reopens at minute 240. From the later of arrival or reopening, add 110 minutes and 16 gallons.</li><li>Detour: leave the branch immediately. Add 200 minutes and 32 gallons. Only six trucks can take this route.</li><li>Refueling at the branch adds 30 minutes and 40 gallons. Finish fueling before taking either route. No fuel used while waiting.</li><li>Deliver on or before the deadline. Loads due before 6 PM are urgent. A nonempty cold limit means the load loses its entire value after that minute, even if delivered on time.</li></ul>
-  <p>Example: HTV-01 arrives at minute 30 with 16 gallons left. It can wait and deliver at minute 350, or refuel and detour to arrive at minute 260. Both miss its 180-minute deadline. Is the shortcut worth it?</p>
-  <p>Submit one HTTPS link to a demo, repo or shared file and a short explanation. Make it accessible to reviewers. No customer or employer data. Solo or teams of up to four, fully remote or at Hack Hours.</p></details>
+  <h2>What your tool must show</h2>
+  <p><strong>1. Compare both routes.</strong> Import all 25 rows. For each truck, calculate when it would arrive if it waited and if it took the detour. Include any fuel stop.</p>
+  <p><strong>2. Pick up to six trucks.</strong> Show each truck’s ID, chosen route, arrival time and dollar value delivered. A late or spoiled load counts as $0. Count every other load at full value.</p>
+  <p><strong>3. Show the difference.</strong> If everyone waits, 12 loads worth $1,268,000 qualify. Show your total and how many dollars you gained or lost. Explain why one truck got a slot over another.</p>
+  <details><summary>How to calculate arrival times and score each load</summary>
+  <p>Use minutes after 6 AM for every time, including the cold limit. All trucks start now and head to the same Los Angeles depot. This is a fictional exercise.</p>
+  <ul><li><strong>Reach the fork.</strong> Start with minutes_to_branch and subtract 6 gallons from fuel_gallons. Waiting burns no fuel.</li>
+  <li><strong>Check fuel for each route separately.</strong> If the remaining fuel is less than the route needs, add 40 gallons and 30 minutes at the fork. That stop can happen while I-5 is closed.</li>
+  <li><strong>Wait:</strong> you need 16 gallons. Leave at minute 240 (10 AM) or when ready, whichever is later. Add 110 minutes.</li>
+  <li><strong>Detour:</strong> you need 32 gallons. Leave as soon as ready. Add 200 minutes.</li>
+  <li><strong>Score:</strong> count value_usd if arrival is at or before deadline_minutes_after_0600 and at or before cold_minutes_remaining. A blank cold limit means only the deadline applies.</li></ul></details>
+  <details><summary>Worked example: why detour HTV-06?</summary>
+  <p>HTV-06 carries $72,000 in berries. It reaches the fork at minute 30 with 71 gallons left. Neither route needs a fuel stop.</p>
+  <p><strong>Wait:</strong> 240 + 110 = 350 (11:50 AM). The berries spoil after minute 285 and the delivery deadline is minute 330. Score: $0.</p>
+  <p><strong>Detour:</strong> 30 + 200 = 230 (9:50 AM). Both limits are met. Score: $72,000.</p>
+  <p>With only HTV-06 rerouted, your tool should show $1,340,000. Now try the other five slots. Hint: check whether a detour actually changes the score before assigning it.</p></details>
+  <h2>How to enter</h2>
+  <p><strong>Join.</strong> Sign in below. Choose Build solo, Start a team or Find a team. Up to four people can work together online or at Hack Hours.</p>
+  <p><strong>Share your tool.</strong> The team lead selects a project they own or creates one in the Build Log. Add a one-sentence pitch, tools used, a screenshot and an HTTPS link. Test the link in a signed-out window. For code, include run instructions. A screenshot alone doesn’t count.</p>
+  <p><strong>Submit once per team.</strong> Answer the three questions, choose Preview entry, check the roster and select Submit for review. A saved draft isn’t submitted. Public sharing is optional.</p>
   </div>
   <div id="rules"></div>
   <section><div class="row"><h2 id="heading" tabindex="-1">Join the challenge</h2><button type="button" id="refresh">Refresh</button></div>

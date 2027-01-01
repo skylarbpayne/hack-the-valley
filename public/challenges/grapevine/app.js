@@ -114,8 +114,8 @@ async function init(){
  if(month!=='2027-01'){
    document.querySelector('#brief').innerHTML='<p class="stamp">'+date(month)+'</p><h1>'+esc(m.title)+'</h1><p>'+esc(m.brief)+'</p><a href="'+esc(m.dataset)+'">Download data</a>';
  }
- document.querySelector('#rules').innerHTML='<h2>What to submit</h2><p>'+esc(m.requirements)+'</p><p>Choose an existing project or create one. Include a pitch, cover, tools, and a working HTTPS link. A shared spreadsheet is fine. Your lead submits once for up to four people. Public sharing is optional.</p>'+
- '<p>'+m.participants+' participants · '+m.teamCount+' entries started · '+(m.open?'Open until '+new Date(Date.parse(m.closes)-60000).toLocaleString('en-US',{timeZone:'America/Los_Angeles'})+' Pacific':'Closed')+'</p>'+
+ document.querySelector('#rules').innerHTML=(month==='2027-01'?'':'<h2>What to submit</h2><p>'+esc(m.requirements)+'</p><p>Choose an existing project or create one. Include a pitch, cover, tools, and a working HTTPS link. A shared spreadsheet is fine. Your lead submits once for up to four people. Public sharing is optional.</p>')+
+ '<p>'+m.participants+' participants · '+m.teamCount+' entries started · '+(m.open?month==='2027-01'?'Open':'Open until '+new Date(Date.parse(m.closes)-60000).toLocaleString('en-US',{timeZone:'America/Los_Angeles'})+' Pacific':'Closed')+'</p>'+
  '<div class="choices"><a href="/challenges/">All challenges</a><a href="'+base+'submissions/">Published projects ('+m.projects.length+')</a>'+(m.open?'<a href="'+base+'teams/">Teams</a><a href="'+base+'submit/">Submit</a>':'')+'</div>';
  await load();
 }

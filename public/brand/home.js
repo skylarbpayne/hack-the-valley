@@ -42,15 +42,66 @@ preview('/api/projects', ({projects}) => {
     document.querySelector('#builds').append(link);
   }
 });
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
 preview('/api/leaderboard?limit=5', ({leaderboard}) => {
-  for (const entry of leaderboard) {
-    const item=document.createElement('span');
+  for (const entry of leaderboard.slice(0, 5)) {
+    const row = element('li');
+    const initials = entry.display_name.split(/\s+/).slice(0, 2).map(part => part[0]).join('');
+    const face = element('span', 'builder-face', initials);
+    face.setAttribute('aria-hidden', 'true');
     if (entry.photo_url) {
-      const photo=new Image(32,32);
-      photo.alt=''; photo.className='portrait'; photo.src=entry.photo_url;
-      item.append(photo);
+      const photo = new Image();
+      photo.alt = '';
+      photo.onload = () => face.replaceChildren(photo);
+      photo.src = entry.photo_url;
     }
-    item.append(entry.display_name);
-    document.querySelector('#regulars').append(item);
+    const pins = element('div', 'builder-pins');
+    for (const badge of entry.badges || []) {
+      const pin = element('span', badge.badge_type === 'attendance' ? 'attendance' : '', badge.name);
+      if (badge.icon_url?.startsWith('/images/badges/')) {
+        const icon = new Image();
+        icon.alt = '';
+        icon.onerror = () => icon.remove();
+        icon.src = badge.icon_url;
+        pin.prepend(icon);
+      }
+      pins.append(pin);
+    }
+    row.append(face, element('strong', '', entry.display_name), pins);
+    document.querySelector('#regulars').append(row);
   }
+});
+
+preview('/api/blog/posts', ({posts}) => {
+  const latest = posts.filter(post => post.slug && post.title)
+    .sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 3);
+  if (!latest.length) return;
+  document.querySelector('#field-notes').replaceChildren(...latest.map(post => {
+    const link = element('a');
+    link.href = '/blog/' + encodeURIComponent(post.slug) + '/';
+    const cover = new Image();
+    cover.alt = '';
+    cover.loading = 'lazy';
+    cover.referrerPolicy = 'no-referrer';
+    cover.onerror = () => {
+      cover.onerror = null;
+      cover.src = '/images/events/2026/photos/img_9723.jpg';
+    };
+    cover.src = post.cover || '/images/events/2026/photos/img_9723.jpg';
+    link.append(cover);
+    if (post.date) {
+      const date = new Date(post.date + 'T00:00:00');
+      const stamp = element('time', 'note-date', date.toLocaleDateString('en-US', {dateStyle:'medium'}));
+      stamp.dateTime = post.date;
+      link.append(stamp);
+    }
+    link.append(element('h3', '', post.title));
+    return link;
+  }));
 });

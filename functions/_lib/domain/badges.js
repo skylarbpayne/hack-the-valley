@@ -13,7 +13,7 @@ export const DEFAULT_BADGES = Object.freeze({
   "won-prize-htv-2026": { id: "bdg_won_prize_htv_2026", name: "HTV 2026 Prize Winner", description: "Won a prize at Hack the Valley 2026.", badge_type: "award" },
   "won-overall-htv-2026": { id: "bdg_won_overall_htv_2026", name: "HTV 2026 Overall Winner", description: "Won the Overall Prize at Hack the Valley 2026.", badge_type: "award" },
   "submitted-project": { id: "bdg_submitted_project", name: "Project Shipper", description: "Submitted a project to the Hack the Valley community.", badge_type: "project" },
-  "attended-hack-hours": { id: "bdg_attended_hack_hours", name: "Hack Hours Regular", description: "Checked in at a Hack Hours event.", badge_type: "attendance" }
+  "attended-hack-hours": { id: "bdg_attended_hack_hours", name: "Hack Hours Attendee", description: "Checked in at a Hack Hours event.", badge_type: "attendance" }
 });
 
 export function slugifyBadge(value) {
@@ -47,7 +47,7 @@ export function decorateBadge(row = {}) {
     id: row.id || row.badge_id || defaults.id,
     award_id: row.award_id || (String(row.id || "").startsWith("ubg_") ? row.id : null),
     slug,
-    name: row.name || defaults.name,
+    name: slug === "attended-hack-hours" && row.name === "Hack Hours Regular" ? defaults.name : row.name || defaults.name,
     description: row.description ?? defaults.description,
     badge_type: row.badge_type || defaults.badge_type,
     event_instance_id: row.event_instance_id || null,

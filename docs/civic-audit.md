@@ -81,3 +81,6 @@ Next gathering: local Chromium open/empty fixtures, 320–1280px, dark/light, re
 
 ### Passport pins
 Local Chromium asset sheet: 970px light and 390px dark, 96px and 20px samples. Keep text labels at small sizes: award silhouettes are deliberately related. Removed HTML masks on profile and leaderboard. Signed-in integration, zoom and real-device checks outstanding.
+
+### Achievement collection
+Local Chromium fixtures at 320/390/1280, light and dark: profile 0/1/2/3/4/5/10 visits, duplicate rows, keyboard disclosure, 200% text (badge section width), QR milestone and repeat suppression with reduced motion. Not a live scan, full auth, production data or physical device check. Scoring explanation changed, not score arithmetic.

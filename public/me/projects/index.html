@@ -58,7 +58,7 @@
           <label class="block"><span class="text-xs font-bold text-slate-300">Demo URL <span class="text-slate-500">optional</span></span><input name="demo_url" type="url" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white" placeholder="https://..."></label>
           <label class="block"><span class="text-xs font-bold text-slate-300">Media link fallback <span class="text-slate-500">optional</span></span><input name="media_link" type="url" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white" placeholder="YouTube, Loom, Drive, Canva, or deployed demo link"></label>
           <div class="rounded-xl border border-slate-700 bg-bc-dark p-3">
-            <label class="block"><span class="text-xs font-bold text-slate-300">Upload project materials <span class="text-slate-500">optional</span></span><input name="project_uploads" type="file" multiple accept="image/*,video/*,.pdf,.zip" class="mt-2 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white"></label>
+            <label class="block"><span class="text-xs font-bold text-slate-300">Upload project materials <span class="text-slate-500">optional</span></span><span class="civic-files"><span class="file-action"><input name="project_uploads" type="file" multiple accept="image/*,video/*,.pdf,.zip" aria-label="Add files"><span aria-hidden="true">Add files</span></span><span class="file-names" role="status"></span></span></label>
             <p class="mt-2 text-xs text-slate-500">Add screenshots, demo videos, PDFs, or ZIPs now; they attach after the project is created.</p>
           </div>
           <button class="w-full bg-bc-cyan text-bc-dark px-4 py-2 rounded-lg font-black hover:bg-cyan-400">Add project</button>
@@ -155,7 +155,7 @@
               </div>
               <label class="block"><span class="text-xs font-bold text-slate-300">Media link fallback</span><input name="media_link" type="url" value="${escapeHtml(project.media_link || "")}" class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white" placeholder="YouTube, Loom, Drive, Canva, or deployed demo link"></label>
               <div class="rounded-xl border border-slate-700 bg-bc-dark p-3">
-                <label class="block"><span class="text-xs font-bold text-slate-300">Upload project materials</span><input data-project-upload="${escapeHtml(id)}" type="file" multiple accept="image/*,video/*,.pdf,.zip" class="mt-2 w-full rounded-lg bg-slate-950 border border-slate-600 px-3 py-2 text-white"></label>
+                <label class="block"><span class="text-xs font-bold text-slate-300">Upload project materials</span><span class="civic-files"><span class="file-action"><input data-project-upload="${escapeHtml(id)}" type="file" multiple accept="image/*,video/*,.pdf,.zip" aria-label="Add files"><span aria-hidden="true">Add files</span></span><span class="file-names" role="status"></span></span></label>
                 <div id="upload-list-${escapeHtml(id)}" class="mt-2">${uploadList(project)}</div>
               </div>
               <div class="flex flex-col sm:flex-row gap-2">
@@ -362,6 +362,7 @@
         setProjectStatus(projectIdValue, "text-xs text-red-300", error.message || "Upload failed.");
       } finally {
         input.value = "";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
       }
     });
 

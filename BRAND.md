@@ -127,3 +127,6 @@ Persist choice in `localStorage` (`htv_theme`) and expose a keyboard-accessible 
 - **No announcement ticker bars** above the header.
 - **No startup-bro clichés** ("Empowering the next generation of innovators", "Level up your synergy").
 - **No gimmicky regional themes** (no fruit crate labels, highway signs, or retro costumes).
+
+### File selection
+Use the shared `.civic-files` pattern in the project form, or a hidden input controlled by an accessible custom picker with preview. Never expose browser-default file controls. Keep file type, camera, required and multiple-selection attributes on the real input. Verify keyboard focus, long filenames and reset in both themes.

@@ -105,3 +105,9 @@ preview('/api/blog/posts', ({posts}) => {
     return link;
   }));
 });
+
+document.getElementById('offer-help').addEventListener('click', () => {
+  const heading = document.getElementById('help-title');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+});

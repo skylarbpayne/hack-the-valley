@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Grapevine Is Closed | HTV January Challenge</title>
+  <link rel="stylesheet" href="/brand/layout.css">
+  <style>
+    body { font-family: "Inter", sans-serif; }
+    .gradient-text {color:var(--ink)}
+    .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 28px rgba(6,182,212,.14); border-color: rgba(6,182,212,.45); }
+  </style>
+  <link rel="stylesheet" href="/brand/civic.css">
+  <script src="/brand/theme.js"></script>
+  <script src="/brand/media.js"></script>
+<link rel="stylesheet" href="/challenges/grapevine/style.css"></head>
+<body class="bg-bc-dark text-slate-100">
+  <header class="sticky top-0 z-50 bg-bc-dark/90 backdrop-blur-md border-b border-slate-800">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3" aria-label="Participant">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <a href="/" class="flex items-center gap-4 min-w-0">
+          <img src="/images/HackTheValleyLogo.PNG" alt="Hack the Valley logo" class="w-12 h-12 object-contain rounded-full">
+          <span class="font-bold text-lg sm:text-xl truncate">Hack the Valley</span>
+        </a>
+        <div data-participant-nav class="flex flex-wrap items-center gap-2 text-sm font-bold">
+          <a data-nav-link="events" href="/events" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Events</a>
+          <a data-nav-link="projects" href="/projects/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Projects</a>
+          <a data-nav-link="blog" href="/blog/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Blog</a>
+          <a data-nav-link="profile" href="/me/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Profile</a>
+          <a data-nav-link="leaderboard" href="/leaderboard/" class="rounded-full px-3 py-2 text-slate-300 hover:bg-slate-800 hover:text-bc-cyan transition">Leaderboard</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+
+<main class="sheet" id="dispatch">
+  <p class="stamp">Monthly challenge 01 · Kern County logistics</p>
+  <h1>The Grapevine Is Closed</h1>
+  <p class="lede">It’s 6 AM. Snow has shut down I-5 south of Bakersfield. You have six detour slots. Which trucks do you send, and which do you ask to wait?</p>
+  <dl><div><dt>Trucks</dt><dd>25</dd></div><div><dt>Cargo value</dt><dd>$2M</dd></div><div><dt>Urgent loads</dt><dd>12</dd></div><div><dt>Refrigerated</dt><dd>4</dd></div></dl>
+  <p><strong>Build a tool a dispatcher can use.</strong> Try a spreadsheet that ranks the loads, a simulator or a customer delay tracker. Show one decision your tool changes and what it costs. Beginners welcome.</p>
+  <div class="row"><a class="action" href="/challenges/grapevine/fleet.csv" download>Download fleet CSV</a><span id="deadline">Due Jan 31, 2027 · 11:59 PM Pacific</span></div>
+  <details><summary>Scenario rules &amp; data guide</summary>
+  <p>Fictional training data, not travel advice. All trucks leave now for one Los Angeles depot. Times are minutes from 6 AM. Each truck takes the listed minutes to reach a common branch point using 6 gallons.</p>
+  <ul><li>Wait for I-5: it reopens at minute 240. From the later of arrival or reopening, add 110 minutes and 16 gallons.</li><li>Detour: leave the branch immediately. Add 200 minutes and 32 gallons. Only six trucks can take this route.</li><li>Refueling at the branch adds 30 minutes and 40 gallons. Finish fueling before taking either route. No fuel used while waiting.</li><li>Deliver on or before the deadline. Loads due before 6 PM are urgent. A nonempty cold limit means the load loses its entire value after that minute, even if delivered on time.</li></ul>
+  <p>Example: HTV-01 arrives at minute 30 with 16 gallons left. It can wait and deliver at minute 350, or refuel and detour to arrive at minute 260. Both miss its 180-minute deadline. Is the shortcut worth it?</p>
+  <p>Submit one HTTPS link to a demo, repo or shared file and a short explanation. Make it accessible to reviewers. No customer or employer data. Solo or teams of up to four, fully remote or at Hack Hours.</p></details>
+  <section><div class="row"><h2 id="heading" tabindex="-1">Join the challenge</h2><button type="button" id="refresh">Refresh</button></div>
+  <p id="feedback" role="status"></p><div id="workspace">Loading teams…</div></section>
+</main>
+<script src="/challenges/grapevine/window.js"></script>
+<script type="module" src="/challenges/grapevine/app.js"></script>
+</body></html>

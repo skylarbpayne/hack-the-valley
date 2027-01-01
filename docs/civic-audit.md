@@ -84,3 +84,7 @@ Local Chromium asset sheet: 970px light and 390px dark, 96px and 20px samples. K
 
 ### Achievement collection
 Local Chromium fixtures at 320/390/1280, light and dark: profile 0/1/2/3/4/5/10 visits, duplicate rows, keyboard disclosure, 200% text (badge section width), QR milestone and repeat suppression with reduced motion. Not a live scan, full auth, production data or physical device check. Scoring explanation changed, not score arithmetic.
+
+### January 2027 · Grapevine pilot
+Local Worker + D1 0040: / and /challenges/grapevine/ desktop light and mobile dark; CSV 25 rows. Local OTP accounts, keyboard start, solo and team submissions, request, invitation, member note isolation, roster readback, review via ?review (global admin; ordinary participant 403). Team page at 320/390/1280 and 200% root text, reduced motion. Chromium only; not production or physical devices.
+One pilot round per D1 document (1.5 MB safety cap), optimistic revision guard, manual refresh. No automatic judging, messaging, awards or gallery. Leads should check rosters before submission; withdraw before membership changes. Apply migration before release with explicit authorization.

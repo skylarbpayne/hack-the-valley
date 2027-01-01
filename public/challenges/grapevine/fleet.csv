@@ -1,0 +1,26 @@
+truck,location,destination,cargo,value_usd,deadline_minutes_after_0600,fuel_gallons,cold_minutes_remaining,minutes_to_branch
+HTV-01,Bakersfield,Los Angeles depot,Paper,32000,180,22,,30
+HTV-02,Arvin,Los Angeles depot,Berries,60000,285,33,245,25
+HTV-03,Delano,Los Angeles depot,Pallets,88000,720,44,,80
+HTV-04,Lebec staging lot,Los Angeles depot,Paper,116000,720,55,,45
+HTV-05,Shafter,Los Angeles depot,Parts,44000,225,66,,55
+HTV-06,Bakersfield,Los Angeles depot,Berries,72000,330,77,285,30
+HTV-07,Arvin,Los Angeles depot,Paper,100000,720,23,,25
+HTV-08,Delano,Los Angeles depot,Parts,128000,720,34,,80
+HTV-09,Lebec staging lot,Los Angeles depot,Pallets,56000,270,45,,45
+HTV-10,Shafter,Los Angeles depot,Dairy,84000,720,56,325,55
+HTV-11,Bakersfield,Los Angeles depot,Parts,112000,720,67,,30
+HTV-12,Arvin,Los Angeles depot,Pallets,40000,210,78,,25
+HTV-13,Delano,Los Angeles depot,Paper,68000,315,24,,80
+HTV-14,Lebec staging lot,Los Angeles depot,Parts,96000,720,35,,45
+HTV-15,Shafter,Los Angeles depot,Pallets,124000,720,46,,55
+HTV-16,Bakersfield,Los Angeles depot,Paper,52000,255,57,,30
+HTV-17,Arvin,Los Angeles depot,Parts,80000,720,68,,25
+HTV-18,Delano,Los Angeles depot,Berries,108000,720,79,405,80
+HTV-19,Lebec staging lot,Los Angeles depot,Paper,36000,195,25,,45
+HTV-20,Shafter,Los Angeles depot,Parts,64000,300,36,,55
+HTV-21,Bakersfield,Los Angeles depot,Pallets,92000,720,47,,30
+HTV-22,Arvin,Los Angeles depot,Paper,120000,720,58,,25
+HTV-23,Delano,Los Angeles depot,Parts,48000,240,69,,80
+HTV-24,Lebec staging lot,Los Angeles depot,Pallets,76000,345,80,,45
+HTV-25,Shafter,Los Angeles depot,Paper,104000,720,26,,55

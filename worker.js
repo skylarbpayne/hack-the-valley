@@ -1,3 +1,4 @@
+import * as grapevine from './functions/api/grapevine.js';
 import { runScheduledSponsorshipReminders } from './functions/_lib/domain/sponsorship-reminders.js';
 import { getAccessServiceUser } from './functions/_lib/access-service-user.js';
 import * as adminSponsorships from './functions/api/admin/sponsorships/index.js';
@@ -66,6 +67,7 @@ import { corsHeaders } from './functions/_shared/submissions.js';
 
 const API_ROUTES = {
   '/api/media': media,
+  '/api/grapevine': grapevine,
   '/api/leaderboard': leaderboard,
   '/api/leaderboard/': leaderboard,
   '/api/photo': photo,

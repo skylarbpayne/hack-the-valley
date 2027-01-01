@@ -1,0 +1,26 @@
+#freight:not([hidden]),#dispatch .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+#freight{background:var(--civic-wash);border-left:4px solid var(--civic);padding:1.4rem;margin:1.4rem 0}
+#freight div{flex:1 1 24rem}
+#freight h2,#dispatch h2,#dispatch h3{margin:.35rem 0}
+#freight p,#dispatch p{line-height:1.55;margin:.45rem 0}
+#dispatch{padding-block:2.25rem 6rem;max-width:850px;overflow-wrap:anywhere}
+#dispatch h1{font-size:clamp(2.2rem,5vw,3.6rem);margin:.45rem 0 1rem}
+#dispatch dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));background:var(--civic-wash);padding:1rem;gap:1rem;margin:1.4rem 0}
+#dispatch dl div{display:flex;flex-direction:column-reverse}
+#dispatch dt,#dispatch small,#deadline{color:var(--ink-2);font-size:.9rem}
+#dispatch dd{font:700 1.8rem var(--font-display,serif);color:var(--civic);margin:0}
+#dispatch .row,#dispatch details,#dispatch section{margin-top:1.2rem}
+#dispatch section,#dispatch article{border-top:1px solid var(--rule);padding-block:.9rem}
+#dispatch summary{font-weight:600;color:var(--civic);cursor:pointer;padding:.65rem 0}
+#dispatch ul{list-style:disc;padding-inline-start:1.25rem}
+#dispatch li{margin:.6rem 0}
+#dispatch form{display:flex;align-items:end;gap:.7rem;flex-wrap:wrap;margin-block:.85rem}
+#dispatch label{display:grid;gap:.35rem;font-weight:600;flex:1 1 18rem;min-width:0}
+#dispatch input,#dispatch textarea{background:var(--surface);color:var(--ink);width:100%;min-width:0;border:1px solid var(--rule-strong);padding:.7rem;font:inherit;font-weight:400;border-radius:5px}
+#dispatch button,#dispatch .action,#freight .action{min-height:44px;padding:.65rem 1rem;font-weight:600;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:normal}
+#dispatch button:not(.action){background:var(--surface);border:1px solid var(--civic);color:var(--civic)}
+#dispatch button:hover:not(.action){background:var(--civic-wash)}
+#dispatch .choices{display:flex;gap:.55rem;flex-wrap:wrap;margin:1rem 0}
+#dispatch #heading{scroll-margin-top:12rem}
+#feedback:not(:empty){background:var(--sage-wash);padding:.75rem}
+#dispatch :focus-visible{outline:3px solid var(--civic);outline-offset:3px}
